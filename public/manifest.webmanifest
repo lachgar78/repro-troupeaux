@@ -1,0 +1,17 @@
+{
+  "name": "Repro Troupeaux",
+  "short_name": "Repro",
+  "description": "Suivi de la reproduction des troupeaux bovins",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F1F4EF",
+  "theme_color": "#0E4A5A",
+  "lang": "fr",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

@@ -1,0 +1,41 @@
+-- Test des règles d'accès sur un PostgreSQL local (voir supabase/tests/README.md)
+-- Lancer après supabase/tests/stub_auth.sql et supabase/migrations/0001_init.sql
+\set ON_ERROR_STOP 0
+insert into auth.users values ('00000000-0000-0000-0000-00000000000a'),('00000000-0000-0000-0000-0000000000b1'),('00000000-0000-0000-0000-0000000000b2'),('00000000-0000-0000-0000-0000000000c1');
+insert into technicians(name) values ('T1'),('T2');
+insert into farms(name,breeder,tech_id) values ('F1','E1',1),('F2','E2',2),('F3','E3',2);
+insert into profiles(user_id,role,tech_id,farm_id) values ('00000000-0000-0000-0000-00000000000a','admin',null,null),('00000000-0000-0000-0000-0000000000b1','tech',1,null),('00000000-0000-0000-0000-0000000000b2','tech',2,null),('00000000-0000-0000-0000-0000000000c1','farm',null,1);
+insert into animals(farm_id,base_farm_id,tag) values (1,1,'A1'),(2,2,'A2'),(3,3,'A3');
+set role authenticated;
+\echo '--- T1 voit (attendu F1)'
+set test.uid='00000000-0000-0000-0000-0000000000b1'; select string_agg(name,',') from farms;
+\echo '--- T1 IA sur F2 (attendu ERREUR)'
+insert into events(animal_id,farm_id,type,date,tech_id) values (2,2,'ia',current_date,1);
+\echo '--- T1 IA au nom de T2 sur F1 (attendu ERREUR)'
+insert into events(animal_id,farm_id,type,date,tech_id) values (1,1,'ia',current_date,2);
+\echo '--- T1 IA à son nom sur F1 (attendu OK)'
+insert into events(animal_id,farm_id,type,date,tech_id,data) values (1,1,'ia',current_date,1,'{"bull":"X"}');
+\echo '--- T1 demande F2 (attendu OK) puis tente de s''autoriser F3 (attendu ERREUR)'
+insert into access_grants(tech_id,farm_id) values (1,2);
+insert into access_grants(tech_id,farm_id,status) values (1,3,'active');
+\echo '--- T1 annuaire (attendu 3)'
+select count(*) from farm_directory();
+\echo '--- Eleveur F1 voit (attendu F1 / A1)'
+set test.uid='00000000-0000-0000-0000-0000000000c1'; select string_agg(name,',') from farms; select string_agg(tag,',') from animals;
+\echo '--- Eleveur IA (attendu ERREUR), velage (attendu OK)'
+insert into events(animal_id,farm_id,type,date) values (1,1,'ia',current_date);
+insert into events(animal_id,farm_id,type,date,data) values (1,1,'velage',current_date,'{"ease":"n","sex":"f"}');
+\echo '--- Admin accepte la demande'
+set test.uid='00000000-0000-0000-0000-00000000000a'; update access_grants set status='active' where tech_id=1 and farm_id=2;
+\echo '--- T1 voit maintenant (attendu F1,F2)'
+set test.uid='00000000-0000-0000-0000-0000000000b1'; select string_agg(name,',' order by name) from farms;
+\echo '--- T2 voit (attendu F2,F3) et pas les demandes de T1 (attendu 0)'
+set test.uid='00000000-0000-0000-0000-0000000000b2'; select string_agg(name,',' order by name) from farms; select count(*) from access_grants;
+\echo '--- T2 transfère A2 de F2 vers F1 (attendu OK), A2 passe sur F1'
+insert into events(animal_id,farm_id,type,date,data) values (2,2,'transfert',current_date,'{"from":2,"to":1}');
+reset role; select farm_id from animals where tag='A2'; set role authenticated;
+\echo '--- Eleveur F1 voit maintenant A1,A2 et l''historique de A2 (attendu 1 événement)'
+set test.uid='00000000-0000-0000-0000-0000000000c1'; select string_agg(tag,',' order by tag) from animals; select count(*) from events where animal_id=2;
+\echo '--- Eleveur F1 vend A1 (attendu OK), statut sold'
+insert into events(animal_id,farm_id,type,date,data) values (1,1,'vente',current_date,'{"dest":"elev"}');
+reset role; select status from animals where tag='A1';
