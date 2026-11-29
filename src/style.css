@@ -335,3 +335,33 @@ nav.tabs{background:color-mix(in srgb,var(--surface) 88%,transparent);-webkit-ba
 .ctl-g input{width:100%;min-width:0;padding:8px 9px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:1rem}
 .ctl-g input:focus{outline:2px solid var(--accent);outline-offset:1px}
 .btn.ghost.danger-txt{color:var(--bad)}
+/* ---------- Inventaire imprimable (PDF) ---------- */
+.report{background:#fff;color:#1a1a1a;border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:12px;font-size:12px;overflow-x:auto}
+.report h1{font-size:1.25rem;margin:0}.report h2{font-size:1rem;margin:0}
+.rp-top{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:2px solid #0E4A5A;padding-bottom:8px}
+.rp-top>div:first-child{display:flex;align-items:center;gap:8px;color:#0E4A5A}.rp-logo svg{width:22px;height:22px}
+.rp-date{color:#555}
+.rp-h{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:6px}
+.rp-sub{color:#555;margin-top:2px}.rp-tot{text-align:end}.rp-tot b{display:block;font-size:1.4rem;line-height:1}.rp-tot span{color:#555}
+.rp-farm{display:flex;flex-direction:column;gap:8px}
+.report table{width:100%;border-collapse:collapse}
+.rp-t th,.rp-t td{border-bottom:1px solid #ddd;padding:4px 5px;text-align:start;vertical-align:top}
+.rp-t td.num,.rp-t td:first-child{white-space:nowrap}
+.rp-t th{background:#EEF3F2;font-weight:600;font-size:11px}
+.rp-t tr.tot td{font-weight:700;border-top:2px solid #0E4A5A}
+.rp-sum{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:4px}.rp-sum>div{border:1px solid #ddd;border-radius:4px;padding:3px 6px;font-size:10.5px;display:flex;justify-content:space-between;align-items:baseline;gap:4px}.rp-sum b{font-size:13px}
+.report i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-inline-end:4px;vertical-align:middle}
+.rp-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #ccc;padding-top:8px;color:#555}
+.rp-note{color:#777;margin:0;font-size:10px}
+@media print{
+  @page{size:A4;margin:12mm}
+  html,body{background:#fff!important}
+  header.top,nav.tabs,#toast,.noprint,.syncbar{display:none!important}
+  main,.wrap{padding:0!important;margin:0!important;max-width:none!important}
+  .report{border:0;padding:0;overflow:visible;font-size:9pt}
+  .rp-t th,.rp-t td{padding:3px 4px}
+  [dir=rtl] .report{font-size:8pt}[dir=rtl] .rp-t td,[dir=rtl] .rp-t th{padding:3px 3px}
+  .rp-farm{break-before:page}.report>h1+.rp-farm{break-before:auto}.rp-sum{grid-template-columns:repeat(7,1fr)}
+  .rp-t thead{display:table-header-group}.rp-t tr{break-inside:avoid}
+  .report i{-webkit-print-color-adjust:exact;print-color-adjust:exact}.rp-t th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}

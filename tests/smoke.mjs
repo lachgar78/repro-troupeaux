@@ -14,7 +14,7 @@ for (const lang of ['fr', 'ar']) for (const role of ['admin', 'tech-2', 'farm-5'
   await p.goto('http://127.0.0.1:5481/'); await p.waitForTimeout(600);
   await p.selectOption('#role', role); await p.waitForTimeout(200);
   if (lang === 'ar') { await p.click('#langbtn'); await p.waitForTimeout(200); }
-  for (const h of ['tableau', 'elevages', 'elevage-5', 'vache-60', 'techniciens', 'technicien-2', 'a-faire', 'saisie', 'alertes', 'inventaire', 'acces', 'carte', 'lait', 'lait-5', 'lait-6', 'controle-5', 'controle-6', 'livraison-5', 'livraison-6', 'fiche-elevage', 'fiche-elevage-5', 'fiche-technicien', 'fiche-technicien-2', 'retrait-technicien-2']) {
+  for (const h of ['tableau', 'elevages', 'elevage-5', 'vache-60', 'techniciens', 'technicien-2', 'a-faire', 'saisie', 'alertes', 'inventaire', 'acces', 'carte', 'lait', 'lait-5', 'lait-6', 'controle-5', 'controle-6', 'livraison-5', 'livraison-6', 'fiche-elevage', 'fiche-elevage-5', 'fiche-technicien', 'fiche-technicien-2', 'retrait-technicien-2', 'rapport-inventaire', 'rapport-inventaire-5']) {
     await p.evaluate(h => location.hash = h, h); await p.waitForTimeout(120);
     const w = await p.evaluate(() => document.documentElement.scrollWidth);
     if (w > 390) { errs.push(h + ' largeur ' + w); }

@@ -158,6 +158,11 @@ ft_retTitle:['Retirer {0}','سحب {0}'],ft_retNote:['Le technicien n’apparaî
 ft_retFarms:['Ses {0} élevages passent au technicien :','تنتقل ضيعاته ({0}) إلى التقني:'],ft_retNone:['Aucun élevage ne lui est attribué.','لا توجد ضيعات مسندة إليه.'],ft_retNoOther:['Ajoutez d’abord un autre technicien pour reprendre ses élevages.','أضف أولا تقنيا آخر ليتسلم ضيعاته.'],
 ft_retOk:['Confirmer le retrait','تأكيد السحب'],ft_retDone:['{0} retiré · {1} élevage(s) réaffecté(s)','تم سحب {0} · تمت إعادة إسناد {1} ضيعة'],ft_reactDone:['{0} réactivé','تمت إعادة تفعيل {0}'],ft_saved:['Technicien modifié : {0}','تم تعديل التقني: {0}'],
 ft_isRetired:['Retiré','مسحوب'],ft_retAcc:['Les accès temporaires qu’il avait à d’autres élevages sont aussi retirés.','تُسحب أيضا الصلاحيات المؤقتة التي كانت لديه على ضيعات أخرى.'],
+inv_pdf:['Exporter en PDF','تصدير PDF'],rp_title:['Inventaire des animaux','جرد الحيوانات'],rp_print:['Enregistrer en PDF','حفظ بصيغة PDF'],
+rp_how:['Dans la fenêtre qui s’ouvre, choisissez « Enregistrer au format PDF » comme imprimante (sur iPhone : bouton Partager > Imprimer, puis agrandir l’aperçu).','في النافذة التي تظهر، اختر «حفظ بصيغة PDF» كطابعة (على iPhone: زر المشاركة > طباعة، ثم تكبير المعاينة).'],
+rp_edited:['Édité le {0} · Repro Troupeaux','حُرر في {0} · متابعة التناسل'],rp_age:['Âge','العمر'],rp_lastCalv:['Dernier vêlage','آخر ولادة'],rp_due:['Vêlage prévu','الولادة المتوقعة'],rp_milk:['Lait (kg/j)','الحليب (كلغ/يوم)'],
+cs_gest:['Gestantes','عشار'],cs_tar:['Taries','جافة'],cs_ins:['Inséminées','ملقحة'],cs_vi:['Vides à inséminer','فارغة للتلقيح'],cs_vw:['Vides < 60 j','فارغة < 60 يوما'],cs_hr:['Génisses à inséminer','عجلات للتلقيح'],cs_hy:['Génisses < 15 mois','عجلات < 15 شهرا'],
+rp_cat:['Catégorie','الفئة'],rp_detail:['Situation','الوضعية'],rp_page:['Page','صفحة'],rp_years:['{0} ans','{0} سنة'],rp_summary:['Récapitulatif','ملخص'],rp_sign:['Visa du responsable','تأشيرة المسؤول'],
 ml_projFew:['Lait 305 j projeté à partir de {0} contrôles : estimation encore approximative (± 15 %), plus fiable à partir de 6 contrôles.','حليب 305 أيام متوقع انطلاقا من {0} مراقبات: تقدير تقريبي (± 15%)، يصبح أدق ابتداء من 6 مراقبات.'],ml_csv:['Exporter les lactations (CSV)','تصدير المواسم (CSV)'],ml_ofTot:['{0} % des vaches contrôlées','{0}% من الأبقار المراقَبة'],
 };
 let lang='fr';
@@ -401,6 +406,7 @@ function route(){
   else if(name==='a-faire')html=vTodo();
   else if(name==='alertes')html=vAlerts();
   else if(name==='inventaire'&&(!id||canFarm(id)))html=vInv(id);
+  else if(name==='rapport-inventaire'&&(!id||canFarm(id)))html=vReport(id);
   else if(name==='acces'&&role.type==='admin')html=vAccess();
   else if(name==='carte')html=vMap();
   else if(name==='lait'&&(!id||canFarm(id)))html=vMilk(id);
@@ -415,12 +421,13 @@ function route(){
   const top=navItems().map(x=>x[0]);
   document.getElementById('bellbtn').classList.toggle('on',name==='alertes');renderKey();document.getElementById('keybtn').classList.toggle('on',name==='acces');
   document.getElementById('nav').innerHTML='<div class="tabs-in">'+navItems().map(([r,l,ic])=>{
-    const on=h===r||(r==='elevages'&&(name==='elevage'||name==='vache'||name==='fiche-elevage'))||(r==='techniciens'&&['technicien','fiche-technicien','retrait-technicien'].includes(name))||(r.startsWith('saisie')&&name==='saisie')||(role.type==='farm'&&r===top[0]&&name==='vache')||(r.startsWith('lait')&&['lait','controle','livraison'].includes(name));
+    const on=h===r||(r==='elevages'&&(name==='elevage'||name==='vache'||name==='fiche-elevage'))||(r==='inventaire'&&name==='rapport-inventaire')||(r==='techniciens'&&['technicien','fiche-technicien','retrait-technicien'].includes(name))||(r.startsWith('saisie')&&name==='saisie')||(role.type==='farm'&&r===top[0]&&name==='vache')||(r.startsWith('lait')&&['lait','controle','livraison'].includes(name));
     return `<a class="tab${on?' on':''}${r.startsWith('saisie')?' fab':''}" href="#${r}"${on?' aria-current="page"':''}>${`<span class="pill">${IC[ic]}</span>`}<span>${t(l)}</span></a>`}).join('')+'</div>';
   if(name==='saisie')bindEntry();
   if(name==='elevages')bindSort();
   if(name==='alertes')bindAlerts();
   if(name==='inventaire')bindInv(id);
+  if(name==='rapport-inventaire')bindReport();
   if(name==='acces')bindAccess();
   if(name==='carte')bindMap();
   if(name==='elevages'&&role.type==='tech')bindReq();
@@ -496,7 +503,7 @@ function vInv(fid){
   ${herdBarOnly(N,tot)}
   <section><h2>${t('inv_cats')}</h2><div class="card cats">${cats}</div></section>
   ${table}
-  <button class="btn ghost" type="button" id="inv-csv">${ico('copy')} ${t('inv_csv')}</button>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#rapport-inventaire${f?'-'+f.id:''}">${ico('copy')} ${t('inv_pdf')}</a><button class="btn ghost" type="button" id="inv-csv">${ico('copy')} ${t('inv_csv')}</button></div>
   <p class="note" style="margin:0">${t('inv_note')}</p>`;
 }
 function herdBarOnly(N,tot){return `<div class="statusbar" style="height:18px">${CATS.map(k=>N[k].length?`<span style="width:${N[k].length/(tot||1)*100}%;background:${CATCOL[k]}" title="${t('cat_'+k)} : ${N[k].length}"></span>`:'').join('')}</div>`}
@@ -508,6 +515,29 @@ function invCSV(fid){
     for(const x of farms){const n=countCats([x.id]),tt=CATS.reduce((a,k)=>a+n[k].length,0);rows.push([x.name,x.breeder,tt].concat(CATS.map(k=>n[k].length),[tt?Math.round((n.gest.length+n.tar.length)/tt*100):0]))}}
   return '﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n');
 }
+/* ----- Inventaire imprimable (PDF) ----- */
+function ageTxt(c){const m=Math.floor((TODAY-c.birth)/30.44);return m<24?t('ageM',m):t('rp_years',nf(m/12,1))}
+function rpFarm(f){
+  const N=countCats([f.id]),tot=CATS.reduce((a,k)=>a+N[k].length,0);
+  const rows=CATS.flatMap(k=>N[k].slice().sort((a,b)=>a.num.localeCompare(b.num)).map(c=>({c,k})));
+  return `<section class="rp-farm"><div class="rp-h"><div><h2>${esc(f.name)}</h2><div class="rp-sub">${t('breeder')} : ${esc(f.breeder)}${f.commune?' · '+esc(f.commune):''}${f.zone?' · '+esc(f.zone):''} · ${t('mainTech')} : ${esc((TECHMAP.get(f.tech)||{name:'—'}).name)}</div></div><div class="rp-tot"><b>${tot}</b><span>${t('inv_total')}</span></div></div>
+  <div class="rp-sum">${CATS.map(k=>`<div><span><i style="background:${CATCOL[k]}"></i>${t('cs_'+k)}</span><b>${N[k].length}</b></div>`).join('')}</div>
+  <table class="rp-t"><thead><tr><th>#</th><th>${t('f_cow')}</th><th>${t('breed')}</th><th>${t('rp_age')}</th><th>${t('ml_rank')}</th><th>${t('rp_cat')}</th><th>${t('rp_detail')}</th><th>${t('rp_lastCalv')}</th><th>${t('rp_due')}</th><th>${t('rp_milk')}</th></tr></thead><tbody>
+  ${rows.map(({c,k},i)=>{const a=A[c.id],s=a.status,cy=a.cycles[a.cycles.length-1],L=inMilkNow(c),lt=L&&L.tests[L.tests.length-1];
+    return `<tr><td>${i+1}</td><td class="num"><b>${esc(c.num)}</b></td><td>${esc(c.breed)}</td><td>${ageTxt(c)}</td><td>${cy&&cy.calv!=null?cy.parity:0}</td><td><i style="background:${CATCOL[k]}"></i>${t('cs_'+k)}</td><td>${s.due?'':esc(statusDetail(s))}</td><td>${cy&&cy.calv!=null?fmt(cy.calv):'—'}</td><td>${s.due?fmt(s.due):'—'}</td><td>${lt&&TODAY-lt.date<=60?nf(lt.kg,1):'—'}</td></tr>`}).join('')||`<tr><td colspan="10">${t('nothing')}</td></tr>`}</tbody></table></section>`}
+function vReport(fid){
+  const farms=visFarms(),one=fid?FARMMAP.get(fid):(farms.length===1?farms[0]:null),list=one?[one]:farms;
+  const N=countCats(list.map(f=>f.id)),tot=CATS.reduce((a,k)=>a+N[k].length,0);
+  const recap=one?'':`<section class="rp-recap"><h2>${t('rp_summary')} · ${list.length} ${t('nav_farms').toLowerCase()} · ${tot} ${t('cows')}</h2><table class="rp-t"><thead><tr><th>${t('f_farm')}</th><th>${t('breeder')}</th><th>${t('total')}</th>${CATS.map(k=>`<th>${t('cs_'+k)}</th>`).join('')}</tr></thead><tbody>
+    ${list.map(f=>{const n=countCats([f.id]);return `<tr><td><b>${esc(f.name)}</b></td><td>${esc(f.breeder)}</td><td><b>${CATS.reduce((a,k)=>a+n[k].length,0)}</b></td>${CATS.map(k=>`<td>${n[k].length||'·'}</td>`).join('')}</tr>`}).join('')}
+    <tr class="tot"><td colspan="2">${t('total')}</td><td>${tot}</td>${CATS.map(k=>`<td>${N[k].length}</td>`).join('')}</tr></tbody></table></section>`;
+  return `<div class="noprint" style="display:flex;flex-direction:column;gap:10px"><a class="back" href="#inventaire${fid?'-'+fid:''}">${lang==='ar'?'→':'←'} ${t('inv_title')}</a>
+    <button class="btn" type="button" id="rp-print">${ico('copy')} ${t('rp_print')}</button><span class="note">${t('rp_how')}</span></div>
+  <div class="report"><div class="rp-top"><div><span class="rp-logo">${ico('cow')}</span><b>${t('app')}</b></div><div class="rp-date">${t('inv_at',fmt(TODAY))}</div></div>
+    <h1>${t('rp_title')}${one?' · '+esc(one.name):' · '+t('inv_all')}</h1>
+    ${recap}${list.map(rpFarm).join('')}
+    <div class="rp-foot"><span>${t('rp_edited',fmt(TODAY))}${store.LIVE&&ME?' · '+esc(ME):''}</span><span>${t('rp_sign')} : ____________________</span></div><p class="rp-note">${t('inv_note')}</p></div>`}
+function bindReport(){const b=document.getElementById('rp-print');if(b)b.onclick=()=>{try{window.print()}catch(e){toast(t('exp_fail'))}}}
 function bindInv(fid){
   const s=document.getElementById('inv-farm');if(s)s.onchange=()=>{location.hash=s.value?'inventaire-'+s.value:'inventaire'};
   const b=document.getElementById('inv-csv');if(b)b.onclick=()=>offerFile('inventaire-'+(fid?'elevage-'+fid:'centre')+'-'+ymd(TODAY)+'.csv',invCSV(fid));
