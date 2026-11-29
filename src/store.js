@@ -166,6 +166,20 @@ export async function createAnimal(a) {
   return data;
 }
 
+// Référentiels créés par le centre (demande le réseau : le numéro est donné par le serveur)
+export async function saveFarm(f) {
+  const row = { name: f.name, breeder: f.breeder, phone: f.phone || null, commune: f.commune || null, zone: f.zone || null, lat: f.lat, lng: f.lng, tech_id: f.tech };
+  const q = f.id ? sb.from('farms').update(row).eq('id', f.id) : sb.from('farms').insert(row);
+  const { data, error } = await q.select('id,name,breeder,phone,commune,zone,lat,lng,tech_id').single();
+  if (error) throw error;
+  return data;
+}
+export async function saveTech(x) {
+  const row = { name: x.name, phone: x.phone || null, zone: x.zone || null, base_town: x.baseTown || null };
+  const { data, error } = await sb.from('technicians').insert(row).select('id,name,phone,zone,base_town,base_lat,base_lng').single();
+  if (error) throw error;
+  return data;
+}
 export async function insertGrant(g) {
   const row = { tech_id: g.tech, farm_id: g.farm, status: g.status, reason: g.reason, valid_from: g.from != null ? ymd(g.from) : null, valid_until: g.until != null ? ymd(g.until) : null };
   const { error } = await sb.from('access_grants').insert(row);

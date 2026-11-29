@@ -38,7 +38,8 @@ Sans configuration Supabase, l'application démarre en **mode démonstration** a
 3. Menu **Authentication > Sign In / Providers** : laisser **Email** activé et **désactiver « Allow new users to sign up »** (seul le centre crée les comptes).
 
 ### 2. Saisir les techniciens et les élevages
-Menu **Table Editor** : tables `technicians` puis `farms` (ajout ligne par ligne, ou import d'un fichier CSV).
+Dans l'application, connecté en administrateur : **Élevages > Ajouter un élevage** (le technicien principal se crée au même endroit, ou depuis **Techniciens**).
+Pour un import en masse : Supabase, menu **Table Editor**, tables `technicians` puis `farms` (import d'un fichier CSV).
 Pour les animaux existants, table `animals` : `farm_id`, `base_farm_id` (même valeur), `tag` (numéro de boucle), `breed`, `birth_date`, `heifer` (true pour une génisse), `lact0` (nombre de lactations déjà faites).
 Le dernier vêlage de chaque vache se saisit ensuite dans l'application (événement « Vêlage » à sa date).
 
@@ -87,5 +88,5 @@ Tests de la base et de bout en bout (PostgreSQL local et Playwright) : voir `sup
 
 ## Limites de cette version 1
 - Les alertes SMS / WhatsApp sont configurées et prévisualisées, mais pas encore envoyées : il faut un fournisseur (WhatsApp Business API ou SMS) et une fonction serveur.
-- Techniciens, élevages et comptes se créent depuis Supabase (pas encore d'écran dans l'application).
+- Les comptes de connexion (téléphone + mot de passe) se créent depuis Supabase.
 - Un achat ou l'import d'une fiche animal demande le réseau (le numéro de l'animal est attribué par le serveur).

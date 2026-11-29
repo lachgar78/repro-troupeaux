@@ -75,6 +75,19 @@ await H('tableau'); await shot('admin-home');
 ok((await p.textContent('#main')).includes('40'), 'admin : tableau de bord chargé');
 await H('acces'); await p.click('button[data-act=ok]'); await p.waitForTimeout(1500);
 ok(one(`select count(*) from access_grants where tech_id=2 and farm_id=1 and status='active'`) === 1, 'admin accepte la demande');
+// nouveau technicien puis nouvel élevage
+await H('fiche-technicien'); await p.fill('#ft-name', 'Technicien Test'); await p.fill('#ft-zone', 'Souss'); await p.click('#ft button[type=submit]'); await p.waitForTimeout(1500);
+ok(one(`select count(*) from technicians where name='Technicien Test' and zone='Souss'`) === 1, 'admin : technicien créé');
+await H('fiche-elevage'); await p.fill('#ff-name', 'Élevage Test'); await p.fill('#ff-breeder', 'Ahmed Test'); await p.fill('#ff-commune', 'Tiznit');
+const newTech = one(`select id from technicians where name='Technicien Test'`);
+await p.selectOption('#ff-tech', String(newTech)); await p.fill('#ff-lat', '29,70'); await p.fill('#ff-lng', '-9,73');
+await p.click('#ff button[type=submit]'); await p.waitForTimeout(1500);
+const newFarm = one(`select id from farms where name='Élevage Test' and breeder='Ahmed Test' and tech_id=${newTech} and lat=29.7`);
+ok(newFarm != null, 'admin : élevage créé sur le serveur');
+ok((await p.evaluate(() => location.hash)) === '#elevage-' + newFarm, 'admin : fiche du nouvel élevage ouverte');
+await H('fiche-elevage-' + newFarm); await p.fill('#ff-phone', '0699999999'); await p.click('#ff button[type=submit]'); await p.waitForTimeout(1500);
+ok(one(`select phone from farms where id=${newFarm}`) === '0699999999', 'admin : élevage modifié');
+await shot('admin-farm');
 await logout();
 
 // ---------- éleveur 5 ----------

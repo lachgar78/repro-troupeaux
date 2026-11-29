@@ -143,6 +143,16 @@ ml_flag_gap:['Plus de 75 jours entre deux contrôles : résultat moins précis.'
 ml_flag_at:['Une seule traite pesée sur certains contrôles : lait du jour estimé (× 2).','وزن حلبة واحدة في بعض المراقبات: حليب اليوم مقدَّر (× 2).'],
 ml_vl:['L/vache/j','لتر/بقرة/يوم'],ml_kgd:['kg/j','كلغ/يوم'],ml_L:['L','لتر'],ml_kgU:['kg','كلغ'],ml_delOf:['Livré ({0})','المسلَّم ({0})'],ml_avg305:['Moy. 305 j','متوسط 305 يوم'],
 ml_FP:['TB/TP','الدهون/البروتين'],ml_lactNow:['{0} en lactation','{0} في فترة الحلب'],ml_partial:['en cours','جار'],ml_period:['du {0} au {1}','من {0} إلى {1}'],
+ff_new:['Nouvel élevage','ضيعة جديدة'],ff_edit:['Modifier l’élevage','تعديل الضيعة'],ff_add:['Ajouter un élevage','إضافة ضيعة'],ff_editBtn:['Modifier','تعديل'],
+ff_note:['Les champs marqués * sont obligatoires. Les animaux s’ajoutent ensuite par la saisie « Achat » ou depuis Supabase.','الحقول المشار إليها بـ * إلزامية. تُضاف الحيوانات بعد ذلك عبر إدخال «شراء» أو من Supabase.'],
+ff_name:['Nom de l’élevage','اسم الضيعة'],ff_nameEx:['Élevage Naciri','ضيعة الناصري'],ff_phone:['Téléphone','الهاتف'],ff_lat:['Latitude (ex. 32.65)','خط العرض (مثال 32.65)'],ff_lng:['Longitude (ex. -8.43)','خط الطول (مثال -8.43)'],
+ff_gps:['Utiliser ma position actuelle','استعمال موقعي الحالي'],ff_gpsNote:['À faire sur place, dans l’élevage : le téléphone donne la position exacte.','يتم ذلك في عين المكان داخل الضيعة: يعطي الهاتف الموقع بدقة.'],
+ff_gpsErr:['Position GPS indisponible : autorisez la localisation ou saisissez les coordonnées.','الموقع غير متاح: اسمح بتحديد الموقع أو أدخل الإحداثيات.'],
+ff_noTech:['Aucun technicien enregistré : ajoutez d’abord un technicien.','لا يوجد أي تقني: أضف تقنيا أولا.'],
+ff_errName:['Indiquez le nom de l’élevage.','أدخل اسم الضيعة.'],ff_errBreeder:['Indiquez le nom de l’éleveur.','أدخل اسم المربي.'],ff_errGps:['Coordonnées GPS invalides (Maroc : latitude 20 à 37, longitude -18 à 0).','إحداثيات غير صالحة (المغرب: خط العرض من 20 إلى 37، خط الطول من -18 إلى 0).'],
+ff_errDup:['Un élevage de ce nom existe déjà pour cet éleveur.','توجد ضيعة بهذا الاسم لنفس المربي.'],ff_created:['Élevage créé : {0}','تم إنشاء الضيعة: {0}'],ff_saved:['Élevage modifié : {0}','تم تعديل الضيعة: {0}'],
+ff_after:['Pour que l’éleveur se connecte, créez ensuite son compte (numéro de téléphone) dans Supabase, comme indiqué dans le guide.','لكي يدخل المربي، أنشئ بعد ذلك حسابه (رقم الهاتف) في Supabase كما في الدليل.'],
+ff_back:['Retour','رجوع'],ft_new:['Nouveau technicien','تقني جديد'],ft_name:['Nom et prénom','الاسم الكامل'],ft_town:['Ville de base','مدينة المقر'],ft_errName:['Indiquez le nom du technicien.','أدخل اسم التقني.'],ft_created:['Technicien ajouté : {0}','تمت إضافة التقني: {0}'],
 ml_projFew:['Lait 305 j projeté à partir de {0} contrôles : estimation encore approximative (± 15 %), plus fiable à partir de 6 contrôles.','حليب 305 أيام متوقع انطلاقا من {0} مراقبات: تقدير تقريبي (± 15%)، يصبح أدق ابتداء من 6 مراقبات.'],ml_csv:['Exporter les lactations (CSV)','تصدير المواسم (CSV)'],ml_ofTot:['{0} % des vaches contrôlées','{0}% من الأبقار المراقَبة'],
 };
 let lang='fr';
@@ -160,11 +170,14 @@ const nf=(v,d)=>v==null?'—':v.toFixed(d).replace('.',',');
 
 let TECHS=[],FARMS=[],COWS=[],BASE_EVENTS=[],DIR=[];
 let COWMAP=new Map(),FARMMAP=new Map(),TECHMAP=new Map(),DIRMAP=new Map();
-let USER_COWS=[],MILK=[],USER_MILK=[];
+let USER_COWS=[],MILK=[],USER_MILK=[],USER_FARMS=[],USER_TECHS=[];
 const saveUserMilk=()=>{if(store.LIVE)return;try{localStorage.setItem('rt-user-milk',JSON.stringify(USER_MILK))}catch(e){}};
 const saveUserCows=()=>{if(store.LIVE)return;try{localStorage.setItem('rt-user-cows',JSON.stringify(USER_COWS))}catch(e){}};
 function setData(d){
   TECHS=d.TECHS;FARMS=d.FARMS;COWS=d.COWS;BASE_EVENTS=d.EVENTS;MILK=d.MILK||[];
+  if(!store.LIVE){try{const r=JSON.parse(localStorage.getItem('rt-user-refs')||'null')||{};USER_TECHS=r.techs||[];USER_FARMS=r.farms||[]}catch(e){USER_TECHS=[];USER_FARMS=[]}
+    for(const x of USER_TECHS){const i=TECHS.findIndex(y=>y.id===x.id);if(i>=0)TECHS[i]=x;else TECHS.push(x)}
+    for(const x of USER_FARMS){const i=FARMS.findIndex(y=>y.id===x.id);if(i>=0)FARMS[i]=Object.assign(FARMS[i],x);else FARMS.push(x)}}
   if(!store.LIVE){try{USER_MILK=JSON.parse(localStorage.getItem('rt-user-milk')||'[]')||[]}catch(e){USER_MILK=[]}}
   COWS.forEach(c=>{if(c.farm0==null)c.farm0=c.farm});
   if(!store.LIVE){try{USER_COWS=JSON.parse(localStorage.getItem('rt-user-cows')||'[]')||[]}catch(e){USER_COWS=[]}USER_COWS.forEach(c=>COWS.push(c))}
@@ -384,6 +397,8 @@ function route(){
   else if(name==='acces'&&role.type==='admin')html=vAccess();
   else if(name==='carte')html=vMap();
   else if(name==='lait'&&(!id||canFarm(id)))html=vMilk(id);
+  else if(name==='fiche-elevage'&&role.type==='admin'&&(!id||FARMMAP.has(id)))html=vFarmForm(id);
+  else if(name==='fiche-technicien'&&role.type==='admin')html=vTechForm();
   else if(name==='controle'&&id&&canFarm(id))html=vControl(id);
   else if(name==='livraison'&&id&&canFarm(id))html=vDeliv(id);
   else if(name==='saisie')html=vEntry(id&&COWMAP.has(id)&&canFarm(COWMAP.get(id).farm)?id:null);
@@ -392,7 +407,7 @@ function route(){
   const top=navItems().map(x=>x[0]);
   document.getElementById('bellbtn').classList.toggle('on',name==='alertes');renderKey();document.getElementById('keybtn').classList.toggle('on',name==='acces');
   document.getElementById('nav').innerHTML='<div class="tabs-in">'+navItems().map(([r,l,ic])=>{
-    const on=h===r||(r==='elevages'&&(name==='elevage'||name==='vache'))||(r==='techniciens'&&name==='technicien')||(r.startsWith('saisie')&&name==='saisie')||(role.type==='farm'&&r===top[0]&&name==='vache')||(r.startsWith('lait')&&['lait','controle','livraison'].includes(name));
+    const on=h===r||(r==='elevages'&&(name==='elevage'||name==='vache'||name==='fiche-elevage'))||(r==='techniciens'&&name==='technicien')||(r.startsWith('saisie')&&name==='saisie')||(role.type==='farm'&&r===top[0]&&name==='vache')||(r.startsWith('lait')&&['lait','controle','livraison'].includes(name));
     return `<a class="tab${on?' on':''}${r.startsWith('saisie')?' fab':''}" href="#${r}"${on?' aria-current="page"':''}>${`<span class="pill">${IC[ic]}</span>`}<span>${t(l)}</span></a>`}).join('')+'</div>';
   if(name==='saisie')bindEntry();
   if(name==='elevages')bindSort();
@@ -404,6 +419,8 @@ function route(){
   if(name==='vache')bindExport(id);
   if(name==='lait'&&(id||visFarms().length===1))bindMilk(id||visFarms()[0].id);
   if(name==='controle')bindControl(id);
+  if(name==='fiche-elevage')bindFarmForm(id);
+  if(name==='fiche-technicien')bindTechForm();
   if(name==='livraison')bindDeliv(id);
   window.scrollTo(0,0);
 }
@@ -524,7 +541,7 @@ function vFarms(){
   rows.sort(cmp[farmSort]||cmp.tria1_asc);
   const title=role.type==='tech'?t('nav_farms')+' · '+esc(TECHMAP.get(role.id).name):t('nav_farms');
   return `<div class="head"><h1>${title}</h1><span class="sub">${rows.length} · ${rows.reduce((a,r)=>a+r.n,0)} ${t('cows')}</span></div>
-  <a class="btn ghost" href="#carte" style="align-self:flex-start">${ico('pin')} ${t('map_open')}</a>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">${role.type==='admin'?`<a class="btn" href="#fiche-elevage">${ico('plus')} ${t('ff_add')}</a>`:''}<a class="btn ghost" href="#carte">${ico('pin')} ${t('map_open')}</a></div>
   <div class="field" style="max-width:320px"><label for="sort">${t('sort')}</label><select id="sort">${['tria1_asc','tria1_desc','ivv','name'].map(s=>`<option value="${s}"${s===farmSort?' selected':''}>${t('s_'+s)}</option>`).join('')}</select></div>
   <div class="card list">${rows.map(({f,K,n})=>`<a class="li" href="#elevage-${f.id}"><span class="av ${grade('tria1',K.tria1)}">${ico('farm')}</span><div class="li-main"><span class="li-t">${esc(f.name)}</span><span class="li-s">${esc(f.breeder)} · ${esc(f.commune)} · ${n} ${t('cows')}${role.type==='admin'?' · '+esc(TECHMAP.get(f.tech).name):''}</span>${role.type==='tech'&&f.tech!==role.id?`<span class="chip info" style="align-self:flex-start;margin-top:3px;max-width:100%;white-space:normal">${ico('key')} ${t('acc_temp',grantFor(role.id,f.id).until!=null?t('until',fmt(grantFor(role.id,f.id).until)):t('noLimit'))}</span>`:''}</div><div class="li-end" style="flex-direction:column;align-items:flex-end;gap:3px">${gchip('tria1',K.tria1)}<span class="chip ${grade('ivv',K.ivv)}">IVV ${nf(K.ivv,0)}</span></div>${CHEV}</a>`).join('')}</div>
   ${role.type==='tech'?vReq():''}`;
@@ -536,7 +553,7 @@ function vFarm(id){
   const ordK={vide:0,nondiag:1,insem:2,heifer:3,gest:4,tarie:5};
   const list=cows.slice().sort((a,b)=>ordK[A[a.id].status.k]-ordK[A[b.id].status.k]||a.num.localeCompare(b.num));
   return `${back}${role.type==='farm'?greet(esc(f.breeder),esc(f.name)+' · '+cows.length+' '+t('cows')):''}<div class="head"><span class="eyebrow">${role.type==='farm'?t('myFarm'):esc(f.commune)+' · '+esc(f.zone)}</span><h1>${esc(f.name)}</h1>
-  <dl class="kv"><dt>${t('breeder')}</dt><dd>${esc(f.breeder)}</dd><dt>${t('mainTech')}</dt><dd>${esc(TECHMAP.get(f.tech).name)}</dd><dt>${t('effectif')}</dt><dd class="num">${cows.length} ${t('cows')}</dd><dt>${t('location')}</dt><dd>${esc(f.commune)} · <span class="num">${f.lat.toFixed(4)}, ${f.lng.toFixed(4)}</span><div class="locbtns"><a class="chip info" href="https://www.google.com/maps/dir/?api=1&amp;destination=${f.lat},${f.lng}" target="_blank" rel="noopener">${ico('pin')} ${t('route')}</a><a class="chip info" href="#carte" data-focus="${f.id}">${ico('chart')} ${t('map_open')}</a></div></dd></dl></div>
+  <dl class="kv"><dt>${t('breeder')}</dt><dd>${esc(f.breeder)}</dd><dt>${t('mainTech')}</dt><dd>${esc(TECHMAP.get(f.tech).name)}</dd><dt>${t('effectif')}</dt><dd class="num">${cows.length} ${t('cows')}</dd><dt>${t('location')}</dt><dd>${esc(f.commune||'—')}${f.lat!=null&&f.lng!=null?` · <span class="num">${(+f.lat).toFixed(4)}, ${(+f.lng).toFixed(4)}</span><div class="locbtns"><a class="chip info" href="https://www.google.com/maps/dir/?api=1&amp;destination=${f.lat},${f.lng}" target="_blank" rel="noopener">${ico('pin')} ${t('route')}</a><a class="chip info" href="#carte" data-focus="${f.id}">${ico('chart')} ${t('map_open')}</a></div>`:''}</dd></dl>${role.type==='admin'?`<a class="btn ghost" href="#fiche-elevage-${f.id}" style="align-self:flex-start">${ico('copy')} ${t('ff_editBtn')}</a>`:''}</div>
   ${hero(K)}
   ${milkCard([id],'lait-'+id)}
   ${herdBar([id],'inventaire-'+id)}
@@ -607,7 +624,7 @@ function vTechs(){
   return `<div class="head"><h1>${t('ranking')}</h1><span class="sub">${t('p'+(periodDays===365?12:periodDays===180?6:3))}</span></div>
   <div class="card list">${rows.map(({x,K,nf:n},i)=>`<a class="li" href="#technicien-${x.id}"><span class="av round ${grade('tria1',K.tria1)}">${ini(x.name)}</span><div class="li-main"><span class="li-t">${i<3?`<span class="medal m${i+1}">${i+1}</span>`:''}${esc(x.name)}</span><span class="li-s">${esc(x.zone)} · ${n} ${t('farmsServed').toLowerCase()} · ${K.nia} IA · ${t('k_iaf')} ${nf(K.iaf,2)}</span><div class="g-${grade('tria1',K.tria1)}">${gauge('tria1',K.tria1)}</div></div><div class="li-end" style="flex-direction:column;align-items:flex-end;gap:3px">${gchip('tria1',K.tria1)}<span class="note">n = ${K.n_tria1}</span>${K.n_tria1<30?`<span class="chip warn">${t('lowN')}</span>`:''}</div>${CHEV}</a>`).join('')}</div>
   <p class="note" style="margin:0">${t('rankNote')}</p>
-  <a class="btn ghost" href="#acces" style="align-self:flex-start">${ico('key')} ${t('acc_manage')}</a>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn ghost" href="#acces">${ico('key')} ${t('acc_manage')}</a><a class="btn ghost" href="#fiche-technicien">${ico('plus')} ${t('ft_new')}</a></div>
   ${monthlyChart({})}`;
 }
 function vTech(id){
@@ -1225,6 +1242,67 @@ function testsTable(L){return `<div class="card cats"><details class="cat"><summ
   ${L.tests.slice().reverse().map(x=>`<tr><td class="num">${fmt(x.date)}</td><td class="n">${x.dim}</td><td class="n"><b>${nf(x.kg,1)}</b>${x.method==='AT'?' ×2':''}</td><td class="n">${nf(x.fat,2)}</td><td class="n">${nf(x.prot,2)}</td><td class="n">${sccChip(x.scc)}</td></tr>`).join('')}</tbody></table></div></details></div>`}
 function milkCard(fids,link){const prev=monthStats(fids,1),H=herd305(fids),s=lastSession(fids);
   return `<a class="milkcard card" href="#${link}"><span class="ti">${ico('milk')}</span><div class="li-main"><span class="li-t">${t('ml_title')}</span><span class="li-s">${t('ml_cur',monthName(prev))} : <b>${fmtN(prev.del)} ${t('ml_L')}</b> · ${nf(prev.perCow,1)} ${t('ml_vl')} · ${t('ml_avg305')} ${fmtN(H.milk)} ${t('ml_kgU')}${s&&s.high!=null?' · '+t('ml_scc')+' > 200 : '+nf(s.high,0)+' %':''}</span></div>${CHEV}</a>`}
+
+/* ---------- Centre : créer ou modifier un élevage, un technicien ---------- */
+const saveUserRefs=()=>{if(store.LIVE)return;try{localStorage.setItem('rt-user-refs',JSON.stringify({farms:USER_FARMS,techs:USER_TECHS}))}catch(e){}};
+function upsertRef(list,map,x){const i=list.findIndex(y=>y.id===x.id);if(i>=0)list[i]=Object.assign(list[i],x);else list.push(x);map.set(x.id,list.find(y=>y.id===x.id))}
+function vFarmForm(id){
+  const f=id?FARMMAP.get(id):null,zones=[...new Set(FARMS.map(x=>x.zone).concat(TECHS.map(x=>x.zone)).filter(Boolean))].sort();
+  const back=f?`<a class="back" href="#elevage-${f.id}">${lang==='ar'?'→':'←'} ${esc(f.name)}</a>`:`<a class="back" href="#elevages">${lang==='ar'?'→':'←'} ${t('nav_farms')}</a>`;
+  const v=k=>f&&f[k]!=null?esc(f[k]):'';
+  return `${back}<div class="head"><h1>${t(f?'ff_edit':'ff_new')}</h1><span class="note">${t('ff_note')}</span></div>
+  <form id="ff" novalidate>
+    <div class="field"><label for="ff-name">${t('ff_name')} *</label><input type="text" id="ff-name" value="${v('name')}" placeholder="${t('ff_nameEx')}" autocomplete="off"></div>
+    <div class="field"><label for="ff-breeder">${t('breeder')} *</label><input type="text" id="ff-breeder" value="${v('breeder')}" autocomplete="off"></div>
+    <div class="field"><label for="ff-phone">${t('ff_phone')}</label><input type="text" id="ff-phone" inputmode="tel" value="${v('phone')}" placeholder="06 12 34 56 78" autocomplete="off"></div>
+    <div class="field"><label for="ff-commune">${t('commune')}</label><input type="text" id="ff-commune" value="${v('commune')}" autocomplete="off"></div>
+    <div class="field"><label for="ff-zone">${t('zone')}</label><input type="text" id="ff-zone" list="ff-zones" value="${v('zone')}" autocomplete="off"><datalist id="ff-zones">${zones.map(z=>`<option value="${esc(z)}">`).join('')}</datalist></div>
+    <div class="field"><label for="ff-tech">${t('mainTech')} *</label>${TECHS.length?`<select id="ff-tech">${TECHS.map(x=>`<option value="${x.id}"${f&&f.tech===x.id?' selected':''}>${esc(x.name)}${x.zone?' · '+esc(x.zone):''}</option>`).join('')}</select>`:`<p class="note" style="margin:0">${t('ff_noTech')}</p>`}
+      <a class="back" href="#fiche-technicien">${ico('plus')} ${t('ft_new')}</a></div>
+    <div class="field"><span class="lab">${t('location')} (GPS)</span><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <input type="text" id="ff-lat" inputmode="decimal" placeholder="${t('ff_lat')}" value="${f&&f.lat!=null?f.lat:''}" style="flex:1;min-width:120px" autocomplete="off">
+      <input type="text" id="ff-lng" inputmode="decimal" placeholder="${t('ff_lng')}" value="${f&&f.lng!=null?f.lng:''}" style="flex:1;min-width:120px" autocomplete="off"></div>
+      <button class="btn ghost" type="button" id="ff-gps" style="align-self:flex-start">${ico('pin')} ${t('ff_gps')}</button><span class="note">${t('ff_gpsNote')}</span></div>
+    <div id="ff-err" class="err" hidden></div>
+    <button class="btn" type="submit">${t('save')}</button>
+  </form>
+  ${f?'':`<p class="note">${t('ff_after')}</p>`}`;
+}
+function bindFarmForm(id){
+  const err=document.getElementById('ff-err'),g=k=>document.getElementById('ff-'+k).value.trim();
+  document.getElementById('ff-gps').onclick=()=>{if(!navigator.geolocation){err.textContent=t('ff_gpsErr');err.hidden=false;return}
+    navigator.geolocation.getCurrentPosition(p=>{document.getElementById('ff-lat').value=p.coords.latitude.toFixed(5);document.getElementById('ff-lng').value=p.coords.longitude.toFixed(5);err.hidden=true},
+      ()=>{err.textContent=t('ff_gpsErr');err.hidden=false},{enableHighAccuracy:true,timeout:15000})};
+  document.getElementById('ff').onsubmit=async ev=>{ev.preventDefault();const b=ev.target.querySelector('button[type=submit]');if(b.disabled)return;
+    const bad=m=>{err.textContent=m;err.hidden=false};
+    const ts=document.getElementById('ff-tech');
+    if(!g('name'))return bad(t('ff_errName'));if(!g('breeder'))return bad(t('ff_errBreeder'));if(!ts)return bad(t('ff_noTech'));
+    const lat=pnum(g('lat')),lng=pnum(g('lng'));
+    if((lat==null)!==(lng==null)||(lat!=null&&(isNaN(lat)||isNaN(lng)||lat<20||lat>37||lng<-18||lng>0)))return bad(t('ff_errGps'));
+    const x={id:id||null,name:g('name'),breeder:g('breeder'),phone:g('phone'),commune:g('commune'),zone:g('zone'),tech:+ts.value,lat,lng};
+    const dup=FARMS.find(f=>f.id!==id&&f.name.toLowerCase()===x.name.toLowerCase()&&f.breeder.toLowerCase()===x.breeder.toLowerCase());if(dup)return bad(t('ff_errDup'));
+    if(store.LIVE){if(!navigator.onLine)return bad(t('needNet'));b.disabled=true;
+      try{Object.assign(x,store.mapFarm(await store.saveFarm(x)))}catch(e){b.disabled=false;return bad(t('saveErr',e&&e.message||''))}}
+    else{if(!x.id)x.id=Math.max(0,...FARMS.map(f=>f.id))+1;const i=USER_FARMS.findIndex(f=>f.id===x.id);if(i>=0)USER_FARMS[i]=x;else USER_FARMS.push(x);saveUserRefs()}
+    upsertRef(FARMS,FARMMAP,x);const d={id:x.id,name:x.name,zone:x.zone,tech:x.tech};const j=DIR.findIndex(y=>y.id===x.id);if(j>=0)DIR[j]=d;else DIR.push(d);DIRMAP.set(x.id,d);
+    renderHeader();toast(t(id?'ff_saved':'ff_created',x.name));location.hash='elevage-'+x.id};
+}
+function vTechForm(){
+  return `<a class="back" href="javascript:history.back()">${lang==='ar'?'→':'←'} ${t('ff_back')}</a><div class="head"><h1>${t('ft_new')}</h1></div>
+  <form id="ft" novalidate>
+    <div class="field"><label for="ft-name">${t('ft_name')} *</label><input type="text" id="ft-name" autocomplete="off"></div>
+    <div class="field"><label for="ft-phone">${t('ff_phone')}</label><input type="text" id="ft-phone" inputmode="tel" placeholder="06 12 34 56 78" autocomplete="off"></div>
+    <div class="field"><label for="ft-zone">${t('zone')}</label><input type="text" id="ft-zone" autocomplete="off"></div>
+    <div class="field"><label for="ft-town">${t('ft_town')}</label><input type="text" id="ft-town" autocomplete="off"></div>
+    <div id="ft-err" class="err" hidden></div><button class="btn" type="submit">${t('save')}</button></form>`}
+function bindTechForm(){const err=document.getElementById('ft-err'),g=k=>document.getElementById('ft-'+k).value.trim();
+  document.getElementById('ft').onsubmit=async ev=>{ev.preventDefault();const b=ev.target.querySelector('button[type=submit]');if(b.disabled)return;
+    if(!g('name')){err.textContent=t('ft_errName');err.hidden=false;return}
+    const x={name:g('name'),phone:g('phone'),zone:g('zone'),baseTown:g('town')||g('zone'),lat:null,lng:null};
+    if(store.LIVE){if(!navigator.onLine){err.textContent=t('needNet');err.hidden=false;return}b.disabled=true;
+      try{Object.assign(x,store.mapTech(await store.saveTech(x)))}catch(e){b.disabled=false;err.textContent=t('saveErr',e&&e.message||'');err.hidden=false;return}}
+    else{x.id=Math.max(0,...TECHS.map(y=>y.id))+1;USER_TECHS.push(x);saveUserRefs()}
+    upsertRef(TECHS,TECHMAP,x);renderHeader();toast(t('ft_created',x.name));history.back()}}
 
 /* ---------- En-tête ---------- */
 function renderHeader(){
