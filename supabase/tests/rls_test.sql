@@ -1,5 +1,5 @@
 -- Test des règles d'accès sur un PostgreSQL local (voir supabase/tests/README.md)
--- Lancer après supabase/tests/stub_auth.sql, supabase/migrations/0001_init.sql et 0002_lait.sql
+-- Lancer après supabase/tests/stub_auth.sql et supabase/migrations/0001_init.sql, 0002_lait.sql, 0003_techniciens.sql
 \set ON_ERROR_STOP 0
 insert into auth.users values ('00000000-0000-0000-0000-00000000000a'),('00000000-0000-0000-0000-0000000000b1'),('00000000-0000-0000-0000-0000000000b2'),('00000000-0000-0000-0000-0000000000c1');
 insert into technicians(name) values ('T1'),('T2');
@@ -53,4 +53,17 @@ set test.uid='00000000-0000-0000-0000-0000000000b1'; select count(*) from milk_d
 \echo '--- T1 relevé mensuel sur F2 (attendu OK), période à l''envers (attendu ERREUR)'
 insert into milk_deliveries(farm_id,date_from,date_to,litres) values (2,current_date-30,current_date-1,9200);
 insert into milk_deliveries(farm_id,date_from,date_to,litres) values (2,current_date,current_date-5,100);
+reset role;
+-- ---------- Retrait d'un technicien (après supabase/migrations/0003_techniciens.sql) ----------
+set role authenticated;
+\echo '--- T2 tente de se retirer lui-même (attendu ERREUR réservé au centre)'
+set test.uid='00000000-0000-0000-0000-0000000000b2'; select retire_technician(2,1);
+\echo '--- Admin retire T2 sans remplaçant alors qu''il a des élevages (attendu ERREUR)'
+set test.uid='00000000-0000-0000-0000-00000000000a'; select retire_technician(2);
+\echo '--- Admin retire T2, élevages à T1 (attendu 2)'
+select retire_technician(2,1);
+\echo '--- T2 ne voit plus rien (attendu 0 élevage, 0 animal)'
+set test.uid='00000000-0000-0000-0000-0000000000b2'; select count(*) from farms; select count(*) from animals;
+\echo '--- T1 voit F1,F2,F3'
+set test.uid='00000000-0000-0000-0000-0000000000b1'; select string_agg(name,',' order by name) from farms;
 reset role;

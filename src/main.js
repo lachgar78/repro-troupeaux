@@ -153,6 +153,11 @@ ff_errName:['Indiquez le nom de l’élevage.','أدخل اسم الضيعة.'],
 ff_errDup:['Un élevage de ce nom existe déjà pour cet éleveur.','توجد ضيعة بهذا الاسم لنفس المربي.'],ff_created:['Élevage créé : {0}','تم إنشاء الضيعة: {0}'],ff_saved:['Élevage modifié : {0}','تم تعديل الضيعة: {0}'],
 ff_after:['Pour que l’éleveur se connecte, créez ensuite son compte (numéro de téléphone) dans Supabase, comme indiqué dans le guide.','لكي يدخل المربي، أنشئ بعد ذلك حسابه (رقم الهاتف) في Supabase كما في الدليل.'],
 ff_back:['Retour','رجوع'],ft_new:['Nouveau technicien','تقني جديد'],ft_name:['Nom et prénom','الاسم الكامل'],ft_town:['Ville de base','مدينة المقر'],ft_errName:['Indiquez le nom du technicien.','أدخل اسم التقني.'],ft_created:['Technicien ajouté : {0}','تمت إضافة التقني: {0}'],
+ft_edit:['Modifier le technicien','تعديل التقني'],ft_retire:['Retirer ce technicien','سحب هذا التقني'],ft_retired:['Techniciens retirés','التقنيون المسحوبون'],ft_react:['Réactiver','إعادة التفعيل'],
+ft_retTitle:['Retirer {0}','سحب {0}'],ft_retNote:['Le technicien n’apparaît plus dans les listes et ne peut plus ouvrir aucun élevage. Ses IA et diagnostics restent dans l’historique et dans les résultats passés. Vous pourrez le réactiver plus tard.','لا يظهر التقني بعد الآن في اللوائح ولا يمكنه فتح أي ضيعة. تبقى تلقيحاته وتشخيصاته في السجل وفي النتائج السابقة. يمكنكم إعادة تفعيله لاحقا.'],
+ft_retFarms:['Ses {0} élevages passent au technicien :','تنتقل ضيعاته ({0}) إلى التقني:'],ft_retNone:['Aucun élevage ne lui est attribué.','لا توجد ضيعات مسندة إليه.'],ft_retNoOther:['Ajoutez d’abord un autre technicien pour reprendre ses élevages.','أضف أولا تقنيا آخر ليتسلم ضيعاته.'],
+ft_retOk:['Confirmer le retrait','تأكيد السحب'],ft_retDone:['{0} retiré · {1} élevage(s) réaffecté(s)','تم سحب {0} · تمت إعادة إسناد {1} ضيعة'],ft_reactDone:['{0} réactivé','تمت إعادة تفعيل {0}'],ft_saved:['Technicien modifié : {0}','تم تعديل التقني: {0}'],
+ft_isRetired:['Retiré','مسحوب'],ft_retAcc:['Les accès temporaires qu’il avait à d’autres élevages sont aussi retirés.','تُسحب أيضا الصلاحيات المؤقتة التي كانت لديه على ضيعات أخرى.'],
 ml_projFew:['Lait 305 j projeté à partir de {0} contrôles : estimation encore approximative (± 15 %), plus fiable à partir de 6 contrôles.','حليب 305 أيام متوقع انطلاقا من {0} مراقبات: تقدير تقريبي (± 15%)، يصبح أدق ابتداء من 6 مراقبات.'],ml_csv:['Exporter les lactations (CSV)','تصدير المواسم (CSV)'],ml_ofTot:['{0} % des vaches contrôlées','{0}% من الأبقار المراقَبة'],
 };
 let lang='fr';
@@ -184,6 +189,8 @@ function setData(d){
   DIR=d.DIR||FARMS.map(f=>({id:f.id,name:f.name,zone:f.zone,tech:f.tech}));
   COWMAP=new Map(COWS.map(c=>[c.id,c]));FARMMAP=new Map(FARMS.map(f=>[f.id,f]));TECHMAP=new Map(TECHS.map(x=>[x.id,x]));DIRMAP=new Map(DIR.map(f=>[f.id,f]));
 }
+const isActive=x=>x&&x.active!==false;
+const activeTechs=()=>TECHS.filter(isActive);
 const farmInfo=id=>FARMMAP.get(id)||DIRMAP.get(id)||{id,name:'#'+id,zone:'',tech:0};
 function km(a,b){const r=Math.PI/180,dLa=(b.lat-a.lat)*r,dLo=(b.lng-a.lng)*r,h=Math.sin(dLa/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLo/2)**2;return 6371*2*Math.asin(Math.sqrt(h))}
 
@@ -398,7 +405,8 @@ function route(){
   else if(name==='carte')html=vMap();
   else if(name==='lait'&&(!id||canFarm(id)))html=vMilk(id);
   else if(name==='fiche-elevage'&&role.type==='admin'&&(!id||FARMMAP.has(id)))html=vFarmForm(id);
-  else if(name==='fiche-technicien'&&role.type==='admin')html=vTechForm();
+  else if(name==='fiche-technicien'&&role.type==='admin'&&(!id||TECHMAP.has(id)))html=vTechForm(id);
+  else if(name==='retrait-technicien'&&role.type==='admin'&&id&&isActive(TECHMAP.get(id)))html=vRetire(id);
   else if(name==='controle'&&id&&canFarm(id))html=vControl(id);
   else if(name==='livraison'&&id&&canFarm(id))html=vDeliv(id);
   else if(name==='saisie')html=vEntry(id&&COWMAP.has(id)&&canFarm(COWMAP.get(id).farm)?id:null);
@@ -407,7 +415,7 @@ function route(){
   const top=navItems().map(x=>x[0]);
   document.getElementById('bellbtn').classList.toggle('on',name==='alertes');renderKey();document.getElementById('keybtn').classList.toggle('on',name==='acces');
   document.getElementById('nav').innerHTML='<div class="tabs-in">'+navItems().map(([r,l,ic])=>{
-    const on=h===r||(r==='elevages'&&(name==='elevage'||name==='vache'||name==='fiche-elevage'))||(r==='techniciens'&&name==='technicien')||(r.startsWith('saisie')&&name==='saisie')||(role.type==='farm'&&r===top[0]&&name==='vache')||(r.startsWith('lait')&&['lait','controle','livraison'].includes(name));
+    const on=h===r||(r==='elevages'&&(name==='elevage'||name==='vache'||name==='fiche-elevage'))||(r==='techniciens'&&['technicien','fiche-technicien','retrait-technicien'].includes(name))||(r.startsWith('saisie')&&name==='saisie')||(role.type==='farm'&&r===top[0]&&name==='vache')||(r.startsWith('lait')&&['lait','controle','livraison'].includes(name));
     return `<a class="tab${on?' on':''}${r.startsWith('saisie')?' fab':''}" href="#${r}"${on?' aria-current="page"':''}>${`<span class="pill">${IC[ic]}</span>`}<span>${t(l)}</span></a>`}).join('')+'</div>';
   if(name==='saisie')bindEntry();
   if(name==='elevages')bindSort();
@@ -420,7 +428,8 @@ function route(){
   if(name==='lait'&&(id||visFarms().length===1))bindMilk(id||visFarms()[0].id);
   if(name==='controle')bindControl(id);
   if(name==='fiche-elevage')bindFarmForm(id);
-  if(name==='fiche-technicien')bindTechForm();
+  if(name==='fiche-technicien')bindTechForm(id);
+  if(name==='retrait-technicien')bindRetire(id);
   if(name==='livraison')bindDeliv(id);
   window.scrollTo(0,0);
 }
@@ -619,12 +628,14 @@ function vCow(id){
 }
 function vTechs(){
   const [from,to]=range();
-  const rows=TECHS.map(x=>({x,K:kpis({tech:x.id},from,to),nf:FARMS.filter(f=>f.tech===x.id).length})).sort((a,b)=>(b.K.tria1??0)-(a.K.tria1??0));
+  const rows=activeTechs().map(x=>({x,K:kpis({tech:x.id},from,to),nf:FARMS.filter(f=>f.tech===x.id).length})).sort((a,b)=>(b.K.tria1??0)-(a.K.tria1??0));
+  const gone=TECHS.filter(x=>!isActive(x));
   const ini=n=>n.split(' ').filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join('');
   return `<div class="head"><h1>${t('ranking')}</h1><span class="sub">${t('p'+(periodDays===365?12:periodDays===180?6:3))}</span></div>
   <div class="card list">${rows.map(({x,K,nf:n},i)=>`<a class="li" href="#technicien-${x.id}"><span class="av round ${grade('tria1',K.tria1)}">${ini(x.name)}</span><div class="li-main"><span class="li-t">${i<3?`<span class="medal m${i+1}">${i+1}</span>`:''}${esc(x.name)}</span><span class="li-s">${esc(x.zone)} · ${n} ${t('farmsServed').toLowerCase()} · ${K.nia} IA · ${t('k_iaf')} ${nf(K.iaf,2)}</span><div class="g-${grade('tria1',K.tria1)}">${gauge('tria1',K.tria1)}</div></div><div class="li-end" style="flex-direction:column;align-items:flex-end;gap:3px">${gchip('tria1',K.tria1)}<span class="note">n = ${K.n_tria1}</span>${K.n_tria1<30?`<span class="chip warn">${t('lowN')}</span>`:''}</div>${CHEV}</a>`).join('')}</div>
   <p class="note" style="margin:0">${t('rankNote')}</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn ghost" href="#acces">${ico('key')} ${t('acc_manage')}</a><a class="btn ghost" href="#fiche-technicien">${ico('plus')} ${t('ft_new')}</a></div>
+  ${gone.length?`<section><h2>${t('ft_retired')} <span class="count">${gone.length}</span></h2><div class="card list">${gone.map(x=>`<div class="li"><span class="av round">${ini(x.name)}</span><div class="li-main"><a class="li-t" href="#technicien-${x.id}">${esc(x.name)}</a><span class="li-s">${esc(x.zone||'')}</span></div><button class="btn ghost" type="button" data-react="${x.id}">${t('ft_react')}</button></div>`).join('')}</div></section>`:''}
   ${monthlyChart({})}`;
 }
 function vTech(id){
@@ -633,6 +644,7 @@ function vTech(id){
   const per=farms.map(f=>{const all=kpis({farms:[f.id]},from,to);const mine=kpisTechFarm(id,f.id,from,to);return{f,mine}}).sort((a,b)=>(a.mine.tria1??999)-(b.mine.tria1??999));
   const back=role.type==='admin'?`<a class="back" href="#techniciens">${lang==='ar'?'→':'←'} ${t('nav_techs')}</a>`:'';
   return `${back}<div class="head"><span class="eyebrow">${role.type==='tech'?t('tech_myres'):t('techLabel')} · ${esc(x.zone)}</span><h1>${esc(x.name)}</h1><span class="sub">${farms.length} ${t('farmsServed').toLowerCase()} · ${t('p'+(periodDays===365?12:periodDays===180?6:3))}</span><span class="sub">${ico('pin')} ${t('base')} : ${esc(x.baseTown)} · ${(()=>{const l=lastPos(id);return l?t('lastSeen',esc(l.farm.name),fmt(l.date)):''})()}</span></div>
+  ${role.type==='admin'?`<div style="display:flex;gap:8px;flex-wrap:wrap">${isActive(x)?`<a class="btn ghost" href="#fiche-technicien-${id}">${ico('copy')} ${t('ff_editBtn')}</a><a class="btn ghost danger-txt" href="#retrait-technicien-${id}">${ico('logout')} ${t('ft_retire')}</a>`:`<span class="chip warn">${t('ft_isRetired')}</span><button class="btn ghost" type="button" data-react="${id}">${t('ft_react')}</button>`}</div>`:''}
   ${hero(K,true)}
   <section><h2>${t('indicators')}</h2><div class="tiles">${['nia','tria1','trall','iaf','p3'].map(k=>tile(k,K)).join('')}</div></section>
   ${monthlyChart({tech:id})}
@@ -664,7 +676,7 @@ const EMO={insem:'💉',heat:'🔥',diag:'🩺',calv:'🐄',dry:'💧'};
 function rcpList(){
   if(role.type==='tech')return[{k:'tech',id:role.id}];
   if(role.type==='farm')return[{k:'farm',id:role.id}];
-  return[{k:'admin'}].concat(TECHS.map(x=>({k:'tech',id:x.id})),FARMS.map(f=>({k:'farm',id:f.id})));
+  return[{k:'admin'}].concat(activeTechs().map(x=>({k:'tech',id:x.id})),FARMS.map(f=>({k:'farm',id:f.id})));
 }
 const rcpKey=r=>r.k+(r.id?'-'+r.id:'');
 function rcpName(r){return r.k==='admin'?t('al_admin_rcp'):r.k==='tech'?TECHMAP.get(r.id).name:FARMMAP.get(r.id).breeder+' · '+FARMMAP.get(r.id).name}
@@ -815,7 +827,7 @@ function vAccess(){
     <div class="li"><span class="av warn">${ico('chart')}</span><div class="li-main"><span class="li-t" style="white-space:normal;font-weight:500">${t('rule_admin')}</span></div></div></div></section>
   <section><h2>${t('acc_pending')} <span class="count">${pend.length}</span></h2><div class="card list">${pend.length?pend.map(g=>gLine(g,`<div class="acts"><label class="note" for="dur-${g.id}">${t('dur')}</label>${durSel('dur-'+g.id)}<button class="btn" type="button" data-act="ok" data-id="${g.id}">${t('acc_ok')}</button><button class="btn danger" type="button" data-act="no" data-id="${g.id}">${t('acc_no')}</button></div>`)).join(''):`<div class="empty">${t('acc_none')}</div>`}</div></section>
   <section><h2>${t('acc_give')}</h2><div class="card" style="padding:14px;display:flex;flex-direction:column;gap:12px">
-    <div class="field"><label for="acc-tech">${t('techLabel')}</label><select id="acc-tech">${TECHS.map(x=>`<option value="${x.id}">${esc(x.name)} · ${esc(x.zone)}</option>`).join('')}</select></div>
+    <div class="field"><label for="acc-tech">${t('techLabel')}</label><select id="acc-tech">${activeTechs().map(x=>`<option value="${x.id}">${esc(x.name)} · ${esc(x.zone)}</option>`).join('')}</select></div>
     <div class="field"><label for="acc-farm">${t('f_farm')}</label><select id="acc-farm"></select></div>
     <div class="field"><label for="acc-dur">${t('dur')}</label>${durSel('acc-dur')}</div>
     <div class="field"><span class="lab">${t('reason')}</span>${seg('acc-rs',[['rempl',t('rs_rempl')],['renfort',t('rs_renfort')],['suivi',t('rs_suivi')]],'rempl')}</div>
@@ -863,7 +875,7 @@ let mapZone='all',mapTech=0,mapShowTech=true,mapSel=null;
 function lastPos(tid){let best=null;for(const e of BASE_EVENTS.concat(USER)){if(e.type!=='ia'||e.tech!==tid)continue;if(!best||e.date>best.date)best=e}
   if(!best)return null;const c=COWMAP.get(best.cow),f=c&&FARMMAP.get(c.farm);return f&&f.lat!=null?{date:best.date,farm:f}:null}
 function mapFarms(){return visFarms().filter(f=>f.lat!=null&&f.lng!=null&&(!mapTech||f.tech===mapTech||(role.type!=='admin'))&&(mapZone==='all'||f.zone===mapZone))}
-function mapTechs(){if(!mapShowTech||role.type==='farm')return[];const L=role.type==='tech'?TECHS.filter(x=>x.id===role.id):TECHS;return L.filter(x=>x.lat!=null&&x.lng!=null&&(!mapTech||x.id===mapTech)&&(mapZone==='all'||x.zone===mapZone))}
+function mapTechs(){if(!mapShowTech||role.type==='farm')return[];const L=role.type==='tech'?TECHS.filter(x=>x.id===role.id):activeTechs();return L.filter(x=>x.lat!=null&&x.lng!=null&&(!mapTech||x.id===mapTech)&&(mapZone==='all'||x.zone===mapZone))}
 function viewBox(){const fs=mapFarms();
   if(mapZone==='all'&&role.type==='admin'&&!mapTech){const[w,h]=PX(MAP.lat0,MAP.lng1);return[0,0,w,h]}
   const pts=fs.map(f=>PX(f.lat,f.lng)).concat(mapTechs().map(x=>PX(x.lat,x.lng)));if(!pts.length){const[w,h]=PX(MAP.lat0,MAP.lng1);return[0,0,w,h]}
@@ -940,7 +952,7 @@ function seg(name,opts,sel){return `<div class="seg">${opts.map(([v,l])=>`<input
 function extraFields(){
   const ty=entryState.type,f=FARMMAP.get(entryState.farm);
   if(ty==='ia'){const def=role.type==='tech'?role.id:f.tech;
-    return `<div class="field"><label for="f-tech">${t('f_tech')}</label><select id="f-tech">${TECHS.filter(x=>role.type!=='tech'||x.id===role.id).map(x=>`<option value="${x.id}"${x.id===def?' selected':''}>${esc(x.name)}${x.id===f.tech?'':' ('+t('replace')+')'}</option>`).join('')}</select></div>
+    return `<div class="field"><label for="f-tech">${t('f_tech')}</label><select id="f-tech">${TECHS.filter(x=>role.type==='tech'?x.id===role.id:isActive(x)).map(x=>`<option value="${x.id}"${x.id===def?' selected':''}>${esc(x.name)}${x.id===f.tech?'':' ('+t('replace')+')'}</option>`).join('')}</select></div>
     <div class="field"><label for="f-bull">${t('f_bull')}</label>${store.LIVE?`<input type="text" id="f-bull" list="bulls" autocomplete="off"><datalist id="bulls">${bullList().map(b=>`<option value="${esc(b)}">`).join('')}</datalist>`:`<select id="f-bull">${BULLS.map(b=>`<option>${esc(b)}</option>`).join('')}</select>`}</div>`}
   if(ty==='diag')return `<div class="field"><span class="lab">${t('f_res')}</span>${seg('res',[['pleine',t('r_pleine')],['vide',t('r_vide')]],'pleine')}</div><div class="field"><span class="lab">${t('f_meth')}</span>${seg('meth',[['echo',t('m_echo')],['palper',t('m_palper')]],'echo')}</div>`;
   if(ty==='velage')return `<div class="field"><span class="lab">${t('f_ease')}</span>${seg('ease',[['n',t('ez_n')],['a',t('ez_a')],['c',t('ez_c')]],'n')}</div><div class="field"><span class="lab">${t('f_calf')}</span>${seg('sex',[['f',t('sx_f')],['m',t('sx_m')]],'f')}</div>`;
@@ -1257,7 +1269,7 @@ function vFarmForm(id){
     <div class="field"><label for="ff-phone">${t('ff_phone')}</label><input type="text" id="ff-phone" inputmode="tel" value="${v('phone')}" placeholder="06 12 34 56 78" autocomplete="off"></div>
     <div class="field"><label for="ff-commune">${t('commune')}</label><input type="text" id="ff-commune" value="${v('commune')}" autocomplete="off"></div>
     <div class="field"><label for="ff-zone">${t('zone')}</label><input type="text" id="ff-zone" list="ff-zones" value="${v('zone')}" autocomplete="off"><datalist id="ff-zones">${zones.map(z=>`<option value="${esc(z)}">`).join('')}</datalist></div>
-    <div class="field"><label for="ff-tech">${t('mainTech')} *</label>${TECHS.length?`<select id="ff-tech">${TECHS.map(x=>`<option value="${x.id}"${f&&f.tech===x.id?' selected':''}>${esc(x.name)}${x.zone?' · '+esc(x.zone):''}</option>`).join('')}</select>`:`<p class="note" style="margin:0">${t('ff_noTech')}</p>`}
+    <div class="field"><label for="ff-tech">${t('mainTech')} *</label>${activeTechs().length?`<select id="ff-tech">${TECHS.filter(x=>isActive(x)||(f&&f.tech===x.id)).map(x=>`<option value="${x.id}"${f&&f.tech===x.id?' selected':''}>${esc(x.name)}${x.zone?' · '+esc(x.zone):''}</option>`).join('')}</select>`:`<p class="note" style="margin:0">${t('ff_noTech')}</p>`}
       <a class="back" href="#fiche-technicien">${ico('plus')} ${t('ft_new')}</a></div>
     <div class="field"><span class="lab">${t('location')} (GPS)</span><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
       <input type="text" id="ff-lat" inputmode="decimal" placeholder="${t('ff_lat')}" value="${f&&f.lat!=null?f.lat:''}" style="flex:1;min-width:120px" autocomplete="off">
@@ -1287,22 +1299,44 @@ function bindFarmForm(id){
     upsertRef(FARMS,FARMMAP,x);const d={id:x.id,name:x.name,zone:x.zone,tech:x.tech};const j=DIR.findIndex(y=>y.id===x.id);if(j>=0)DIR[j]=d;else DIR.push(d);DIRMAP.set(x.id,d);
     renderHeader();toast(t(id?'ff_saved':'ff_created',x.name));location.hash='elevage-'+x.id};
 }
-function vTechForm(){
-  return `<a class="back" href="javascript:history.back()">${lang==='ar'?'→':'←'} ${t('ff_back')}</a><div class="head"><h1>${t('ft_new')}</h1></div>
+function vTechForm(id){const x=id?TECHMAP.get(id):null,v=k=>x&&x[k]?esc(x[k]):'';
+  return `<a class="back" href="${x?'#technicien-'+id:'javascript:history.back()'}">${lang==='ar'?'→':'←'} ${x?esc(x.name):t('ff_back')}</a><div class="head"><h1>${t(x?'ft_edit':'ft_new')}</h1></div>
   <form id="ft" novalidate>
-    <div class="field"><label for="ft-name">${t('ft_name')} *</label><input type="text" id="ft-name" autocomplete="off"></div>
-    <div class="field"><label for="ft-phone">${t('ff_phone')}</label><input type="text" id="ft-phone" inputmode="tel" placeholder="06 12 34 56 78" autocomplete="off"></div>
-    <div class="field"><label for="ft-zone">${t('zone')}</label><input type="text" id="ft-zone" autocomplete="off"></div>
-    <div class="field"><label for="ft-town">${t('ft_town')}</label><input type="text" id="ft-town" autocomplete="off"></div>
+    <div class="field"><label for="ft-name">${t('ft_name')} *</label><input type="text" id="ft-name" value="${v('name')}" autocomplete="off"></div>
+    <div class="field"><label for="ft-phone">${t('ff_phone')}</label><input type="text" id="ft-phone" inputmode="tel" value="${v('phone')}" placeholder="06 12 34 56 78" autocomplete="off"></div>
+    <div class="field"><label for="ft-zone">${t('zone')}</label><input type="text" id="ft-zone" value="${v('zone')}" autocomplete="off"></div>
+    <div class="field"><label for="ft-town">${t('ft_town')}</label><input type="text" id="ft-town" value="${v('baseTown')}" autocomplete="off"></div>
     <div id="ft-err" class="err" hidden></div><button class="btn" type="submit">${t('save')}</button></form>`}
-function bindTechForm(){const err=document.getElementById('ft-err'),g=k=>document.getElementById('ft-'+k).value.trim();
+function bindTechForm(id){const err=document.getElementById('ft-err'),g=k=>document.getElementById('ft-'+k).value.trim();
   document.getElementById('ft').onsubmit=async ev=>{ev.preventDefault();const b=ev.target.querySelector('button[type=submit]');if(b.disabled)return;
     if(!g('name')){err.textContent=t('ft_errName');err.hidden=false;return}
-    const x={name:g('name'),phone:g('phone'),zone:g('zone'),baseTown:g('town')||g('zone'),lat:null,lng:null};
+    const old=id?TECHMAP.get(id):null;
+    const x={id:id||null,name:g('name'),phone:g('phone'),zone:g('zone'),baseTown:g('town')||g('zone'),lat:old?old.lat:null,lng:old?old.lng:null,active:true};
     if(store.LIVE){if(!navigator.onLine){err.textContent=t('needNet');err.hidden=false;return}b.disabled=true;
       try{Object.assign(x,store.mapTech(await store.saveTech(x)))}catch(e){b.disabled=false;err.textContent=t('saveErr',e&&e.message||'');err.hidden=false;return}}
-    else{x.id=Math.max(0,...TECHS.map(y=>y.id))+1;USER_TECHS.push(x);saveUserRefs()}
-    upsertRef(TECHS,TECHMAP,x);renderHeader();toast(t('ft_created',x.name));history.back()}}
+    else{if(!x.id)x.id=Math.max(0,...TECHS.map(y=>y.id))+1;const i=USER_TECHS.findIndex(y=>y.id===x.id);if(i>=0)USER_TECHS[i]=Object.assign(USER_TECHS[i],x);else USER_TECHS.push(Object.assign({},old||{},x));saveUserRefs()}
+    upsertRef(TECHS,TECHMAP,x);renderHeader();toast(t(id?'ft_saved':'ft_created',x.name));if(id)location.hash='technicien-'+id;else history.back()}}
+function vRetire(id){const x=TECHMAP.get(id),farms=FARMS.filter(f=>f.tech===id),others=activeTechs().filter(y=>y.id!==id);
+  return `<a class="back" href="#technicien-${id}">${lang==='ar'?'→':'←'} ${esc(x.name)}</a><div class="head"><h1>${t('ft_retTitle',esc(x.name))}</h1><span class="note">${t('ft_retNote')}</span></div>
+  <form id="fr" class="card" style="padding:14px;display:flex;flex-direction:column;gap:12px" novalidate>
+    ${farms.length?(others.length?`<div class="field"><label for="fr-to">${t('ft_retFarms',farms.length)}</label><select id="fr-to">${others.map(y=>`<option value="${y.id}">${esc(y.name)}${y.zone?' · '+esc(y.zone):''}</option>`).join('')}</select></div>
+      <div class="note">${farms.map(f=>esc(f.name)).join(' · ')}</div>`:`<p class="err" style="margin:0">${t('ft_retNoOther')}</p>`):`<p class="note" style="margin:0">${t('ft_retNone')}</p>`}
+    <p class="note" style="margin:0">${t('ft_retAcc')}</p>
+    <div id="fr-err" class="err" hidden></div>
+    ${!farms.length||others.length?`<button class="btn danger" type="submit">${t('ft_retOk')}</button>`:''}</form>`}
+function bindRetire(id){const form=document.getElementById('fr'),err=document.getElementById('fr-err');form.onsubmit=async ev=>{ev.preventDefault();const b=form.querySelector('button[type=submit]');if(!b||b.disabled)return;
+  const sel=document.getElementById('fr-to'),to=sel?+sel.value:null,x=TECHMAP.get(id);let n=FARMS.filter(f=>f.tech===id).length;
+  if(store.LIVE){if(!navigator.onLine){err.textContent=t('needNet');err.hidden=false;return}b.disabled=true;
+    try{n=await store.retireTech(id,to)}catch(e){b.disabled=false;err.textContent=t('saveErr',e&&e.message||'');err.hidden=false;return}}
+  for(const f of FARMS)if(f.tech===id){f.tech=to;const d=DIRMAP.get(f.id);if(d)d.tech=to;if(!store.LIVE){const i=USER_FARMS.findIndex(y=>y.id===f.id);if(i>=0)USER_FARMS[i].tech=to;else USER_FARMS.push({id:f.id,tech:to})}}
+  for(const g of GRANTS)if(g.tech===id&&(g.status==='active'||g.status==='pending'))g.status='revoked';saveGrants();
+  x.active=false;if(!store.LIVE){const i=USER_TECHS.findIndex(y=>y.id===id);if(i>=0)USER_TECHS[i].active=false;else USER_TECHS.push(Object.assign({},x));saveUserRefs()}
+  renderHeader();toast(t('ft_retDone',x.name,n));location.hash='techniciens'}}
+async function reactivate(id){const x=TECHMAP.get(id);
+  if(store.LIVE){if(!navigator.onLine){toast(t('needNet'));return}try{await store.saveTech(Object.assign({},x,{active:true}))}catch(e){toast(t('saveErr',e&&e.message||''));return}}
+  x.active=true;if(!store.LIVE){const i=USER_TECHS.findIndex(y=>y.id===id);if(i>=0)USER_TECHS[i].active=true;else USER_TECHS.push(Object.assign({},x));saveUserRefs()}
+  renderHeader();toast(t('ft_reactDone',x.name));route()}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-react]');if(b&&role.type==='admin')reactivate(+b.dataset.react)});
 
 /* ---------- En-tête ---------- */
 function renderHeader(){
@@ -1312,7 +1346,7 @@ function renderHeader(){
   document.getElementById('langbtn').setAttribute('aria-label',lang==='ar'?'Français':'العربية');
   document.getElementById('lbl-role').textContent=t('role');document.getElementById('lbl-period').textContent=t('period');document.getElementById('role').setAttribute('aria-label',t('role'));document.getElementById('period').setAttribute('aria-label',t('period'));
   const cur=role.type==='admin'?'admin':role.type+'-'+role.id;
-  document.getElementById('role').innerHTML=`<option value="admin">${t('r_adminS')}</option><optgroup label="${t('r_tech')}">${TECHS.map(x=>`<option value="tech-${x.id}">${esc(x.name)} · ${esc(x.zone)}</option>`).join('')}</optgroup><optgroup label="${t('r_farm')}">${FARMS.map(f=>`<option value="farm-${f.id}">${esc(f.breeder)} · ${esc(f.name)}</option>`).join('')}</optgroup>`;
+  document.getElementById('role').innerHTML=`<option value="admin">${t('r_adminS')}</option><optgroup label="${t('r_tech')}">${activeTechs().map(x=>`<option value="tech-${x.id}">${esc(x.name)} · ${esc(x.zone)}</option>`).join('')}</optgroup><optgroup label="${t('r_farm')}">${FARMS.map(f=>`<option value="farm-${f.id}">${esc(f.breeder)} · ${esc(f.name)}</option>`).join('')}</optgroup>`;
   document.getElementById('role').value=cur;
   if(store.LIVE){const rs=document.getElementById('role');rs.innerHTML=`<option>${esc(ME||t(role.type==='admin'?'r_adminS':role.type==='tech'?'techLabel':'myFarm'))}</option>`;rs.disabled=true;
     document.getElementById('mock').hidden=true;const ob=document.getElementById('outbtn');ob.hidden=false;ob.innerHTML=ico('logout');ob.setAttribute('aria-label',t('logout'));ob.title=t('logout')}

@@ -1,6 +1,6 @@
 // Test de bout en bout du mode réel : base PostgreSQL locale + faux Supabase + navigateur (Playwright).
 // Prérequis : PostgreSQL local, psql, Playwright. Variables : PGARGS (ex. "-h /var/lib/postgresql/rt -p 5499 -U postgres -d e2e")
-// La base doit contenir supabase/tests/stub_auth.sql, supabase/migrations/0001_init.sql, 0002_lait.sql et les données de démonstration.
+// La base doit contenir supabase/tests/stub_auth.sql, supabase/migrations/0001_init.sql, 0002_lait.sql, 0003_techniciens.sql et les données de démonstration.
 // Lancer : npm run build (avec VITE_SUPABASE_URL=http://127.0.0.1:5480 VITE_SUPABASE_ANON_KEY=test) puis node tests/e2e-live.mjs
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -88,6 +88,14 @@ ok((await p.evaluate(() => location.hash)) === '#elevage-' + newFarm, 'admin : f
 await H('fiche-elevage-' + newFarm); await p.fill('#ff-phone', '0699999999'); await p.click('#ff button[type=submit]'); await p.waitForTimeout(1500);
 ok(one(`select phone from farms where id=${newFarm}`) === '0699999999', 'admin : élevage modifié');
 await shot('admin-farm');
+// modifier puis retirer le technicien : son élevage passe au technicien 1, puis réactivation
+await H('fiche-technicien-' + newTech); await p.fill('#ft-phone', '0677777777'); await p.click('#ft button[type=submit]'); await p.waitForTimeout(1500);
+ok(one(`select phone from technicians where id=${newTech}`) === '0677777777', 'admin : technicien modifié');
+await H('retrait-technicien-' + newTech); await p.selectOption('#fr-to', '1'); await p.click('#fr button[type=submit]'); await p.waitForTimeout(1500);
+ok(one(`select active from technicians where id=${newTech}`) === false && one(`select tech_id from farms where id=${newFarm}`) === 1, 'admin : technicien retiré, élevage réaffecté');
+ok(!(await p.$$eval('#role option', o => o.map(x => x.textContent))).some(x => x.includes('Technicien Test')) && (await p.evaluate(() => location.hash)) === '#techniciens', 'technicien retiré absent des listes');
+await p.click(`button[data-react="${newTech}"]`); await p.waitForTimeout(1500);
+ok(one(`select active from technicians where id=${newTech}`) === true, 'admin : technicien réactivé');
 await logout();
 
 // ---------- éleveur 5 ----------

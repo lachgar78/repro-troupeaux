@@ -23,6 +23,7 @@ Les règles d'accès sont appliquées par le serveur (sécurité par ligne de Po
 | `public/` | icônes, manifeste et service worker (installation sur téléphone, hors réseau) |
 | `supabase/migrations/0001_init.sql` | tables, règles d'accès, déclencheurs |
 | `supabase/migrations/0002_lait.sql` | production laitière : livraisons et contrôle laitier |
+| `supabase/migrations/0003_techniciens.sql` | retrait d'un technicien (élevages réaffectés, accès coupé) |
 | `supabase/tests/` | tests des règles d'accès sur un PostgreSQL local |
 | `scripts/demo-seed.mjs` | génère des données fictives pour une base de **test** |
 | `tests/` | tests automatiques (mode démo, et bout en bout avec base locale) |
@@ -34,11 +35,12 @@ Sans configuration Supabase, l'application démarre en **mode démonstration** a
 ### 1. Créer la base (Supabase)
 1. Créer un compte sur [supabase.com](https://supabase.com), puis un projet (région la plus proche : Europe).
 2. Menu **SQL Editor** : coller tout le contenu de `supabase/migrations/0001_init.sql`, puis **Run**.
-   Ensuite, dans une nouvelle requête, coller `supabase/migrations/0002_lait.sql`, puis **Run**.
+   Ensuite, dans une nouvelle requête, coller `supabase/migrations/0002_lait.sql`, puis **Run** ; de même pour `0003_techniciens.sql`.
 3. Menu **Authentication > Sign In / Providers** : laisser **Email** activé et **désactiver « Allow new users to sign up »** (seul le centre crée les comptes).
 
 ### 2. Saisir les techniciens et les élevages
 Dans l'application, connecté en administrateur : **Élevages > Ajouter un élevage** (le technicien principal se crée au même endroit, ou depuis **Techniciens**).
+Un technicien se modifie ou se retire depuis sa fiche : ses élevages passent à un autre technicien, son historique reste.
 Pour un import en masse : Supabase, menu **Table Editor**, tables `technicians` puis `farms` (import d'un fichier CSV).
 Pour les animaux existants, table `animals` : `farm_id`, `base_farm_id` (même valeur), `tag` (numéro de boucle), `breed`, `birth_date`, `heifer` (true pour une génisse), `lact0` (nombre de lactations déjà faites).
 Le dernier vêlage de chaque vache se saisit ensuite dans l'application (événement « Vêlage » à sa date).

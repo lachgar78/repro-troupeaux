@@ -48,7 +48,13 @@ export function startServer({ port, dist, pgArgs, log = [] }) {
             if (r.error) return send(res, r.error.code === '42501' ? 403 : r.error.code === '23505' ? 409 : 400, { code: r.error.code, message: r.error.message, details: null, hint: null });
             let d = r.data; if (single) d = Array.isArray(d) ? d[0] : d; return send(res, 200, d == null ? (single ? null : []) : d);
           };
-          if (rest.startsWith('rpc/')) return reply(sql(uid, `select coalesce(json_agg(t),'[]') from ${ident(rest.slice(4))}() t`));
+          if (rest.startsWith('rpc/')) {
+            const a = JSON.parse(body || '{}'), args = Object.entries(a).map(([k, v]) => `${ident(k)} => ${v == null ? 'null' : "'" + String(v).replace(/'/g, "''") + "'"}`).join(',');
+            const r = sql(uid, `select coalesce(json_agg(t),'[]') from ${ident(rest.slice(4))}(${args}) t`);
+            if (!r.error && Array.isArray(r.data) && r.data.length === 1 && (r.data[0] === null || typeof r.data[0] !== 'object')) r.data = r.data[0]; // fonction scalaire
+            if (!r.error && !Array.isArray(r.data)) return send(res, 200, JSON.stringify(r.data));
+            return reply(r);
+          }
           const table = ident(rest), cols = (u.searchParams.get('select') || '*').split(',').map(c => c === '*' ? c : ident(c)).join(',');
           const where = []; for (const [k, v] of u.searchParams) {
             if (['select', 'order', 'limit', 'offset', 'columns', 'on_conflict'].includes(k)) continue;

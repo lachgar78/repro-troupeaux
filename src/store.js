@@ -48,7 +48,7 @@ async function all(table, select, order = 'id', filter) {
 }
 
 // ---------- Conversion lignes de la base -> objets de l'application ----------
-export function mapTech(r) { return { id: +r.id, name: r.name, phone: r.phone || '', zone: r.zone || '', baseTown: r.base_town || r.zone || '', lat: r.base_lat, lng: r.base_lng }; }
+export function mapTech(r) { return { id: +r.id, active: r.active !== false, name: r.name, phone: r.phone || '', zone: r.zone || '', baseTown: r.base_town || r.zone || '', lat: r.base_lat, lng: r.base_lng }; }
 export function mapFarm(r) { return { id: +r.id, name: r.name, breeder: r.breeder, phone: r.phone || '', commune: r.commune || '', zone: r.zone || '', tech: +r.tech_id, lat: r.lat, lng: r.lng }; }
 export function mapCow(r, today) {
   return { id: +r.id, farm: +r.base_farm_id, farm0: +r.base_farm_id, num: r.tag, breed: r.breed || '', heifer: !!r.heifer, lact0: r.lact0 || 0,
@@ -98,7 +98,7 @@ export async function load(today) {
   if (pe) throw pe;
   if (!prof || !prof.length) { const e = new Error('noprofile'); e.code = 'noprofile'; throw e; }
   const [techs, farms, animals, events, grants, dirRes, milk] = await Promise.all([
-    all('technicians', 'id,name,phone,zone,base_town,base_lat,base_lng'),
+    all('technicians', 'id,name,phone,zone,base_town,base_lat,base_lng,active'),
     all('farms', 'id,name,breeder,phone,commune,zone,lat,lng,tech_id'),
     all('animals', 'id,farm_id,base_farm_id,tag,breed,birth_date,heifer,lact0,bought_on'),
     all('events', 'id,animal_id,farm_id,type,date,tech_id,data', 'id', q => q.is('deleted_at', null)),
@@ -175,8 +175,15 @@ export async function saveFarm(f) {
   return data;
 }
 export async function saveTech(x) {
-  const row = { name: x.name, phone: x.phone || null, zone: x.zone || null, base_town: x.baseTown || null };
-  const { data, error } = await sb.from('technicians').insert(row).select('id,name,phone,zone,base_town,base_lat,base_lng').single();
+  const row = { name: x.name, phone: x.phone || null, zone: x.zone || null, base_town: x.baseTown || null, active: x.active !== false };
+  const q = x.id ? sb.from('technicians').update(row).eq('id', x.id) : sb.from('technicians').insert(row);
+  const { data, error } = await q.select('id,name,phone,zone,base_town,base_lat,base_lng,active').single();
+  if (error) throw error;
+  return data;
+}
+// Retrait : ses élevages passent à un autre technicien, ses accès temporaires sont retirés (une seule opération sur le serveur)
+export async function retireTech(id, replacement) {
+  const { data, error } = await sb.rpc('retire_technician', { tech: id, replacement });
   if (error) throw error;
   return data;
 }

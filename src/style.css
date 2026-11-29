@@ -334,3 +334,4 @@ nav.tabs{background:color-mix(in srgb,var(--surface) 88%,transparent);-webkit-ba
 .ctl-g label{display:flex;flex-direction:column;gap:3px;font-size:.72rem;color:var(--muted);min-width:0}
 .ctl-g input{width:100%;min-width:0;padding:8px 9px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:1rem}
 .ctl-g input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.btn.ghost.danger-txt{color:var(--bad)}
