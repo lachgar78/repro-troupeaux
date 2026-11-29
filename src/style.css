@@ -319,3 +319,18 @@ nav.tabs{background:color-mix(in srgb,var(--surface) 88%,transparent);-webkit-ba
 .syncbar svg{width:18px;height:18px;flex:none}
 .top select:disabled{opacity:1;cursor:default}
 .btn:disabled{opacity:.6;cursor:progress}
+/* ---------- Production laitière ---------- */
+.eb.t-controle{background:var(--accent-soft);color:var(--accent)}
+.sum.k-milk span.ti{background:var(--accent-soft);color:var(--accent)} .sum.k-bad span.ti{background:var(--bad-soft);color:var(--bad)}
+.sum b small{font-size:.75rem;font-weight:500;color:var(--muted);font-family:var(--f-body,inherit)}
+.milkcard{display:flex;align-items:center;gap:12px;padding:12px 14px;color:inherit;text-decoration:none;border-inline-start:4px solid var(--accent)}
+.milkcard .ti{background:var(--accent-soft);color:var(--accent);width:40px;height:40px;border-radius:12px}
+.milkcard .li-s{white-space:normal}
+.ctl-list{display:flex;flex-direction:column;gap:8px}
+.ctlrow{padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.ctl-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.ctl-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:620px){.ctl-g{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.ctl-g label{display:flex;flex-direction:column;gap:3px;font-size:.72rem;color:var(--muted);min-width:0}
+.ctl-g input{width:100%;min-width:0;padding:8px 9px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:1rem}
+.ctl-g input:focus{outline:2px solid var(--accent);outline-offset:1px}

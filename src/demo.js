@@ -1,5 +1,6 @@
 // Données fictives de démonstration (toujours identiques), utilisées quand aucune base Supabase n'est configurée
 // et par scripts/demo-seed.mjs pour remplir une base de test.
+const DIM0=6;
 export function generateDemo(TODAY){
   /* ---------- Données fictives (générées, toujours identiques) ---------- */
   function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let x=Math.imul(a^a>>>15,1|a);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
@@ -75,5 +76,42 @@ export function generateDemo(TODAY){
   FARMS.forEach(f=>{const g=GEO[f.commune]||[33,-6.5];f.lat=+(g[0]+(RG()-.5)*.14).toFixed(5);f.lng=+(g[1]+(RG()-.5)*.14).toFixed(5)});
   const TBASE={'Doukkala':'Sidi Bennour','Tadla':'Fquih Ben Salah','Gharb':'Sidi Kacem','Saïss':'Meknès'};
   TECHS.forEach(x=>{x.baseTown=TBASE[x.zone];[x.lat,x.lng]=GEO[x.baseTown]});
-  return {TECHS,FARMS,COWS,EVENTS:BASE_EVENTS};
+  /* ---------- Production laitière : contrôles mensuels et livraisons (générateur séparé, n'altère pas les données ci-dessus) ---------- */
+  const RM=mulberry32(305);const g2=()=>{let u=0;for(let i=0;i<6;i++)u+=RM();return (u-3)*1.41};
+  const BF={Holstein:1,'Montbéliarde':.88,'Croisée':.62};
+  const byCow=new Map();for(const e of BASE_EVENTS){if(!byCow.has(e.cow))byCow.set(e.cow,[]);byCow.get(e.cow).push(e)}
+  const curve=(d)=>30-14*Math.exp(-.05*d)-.055*d;
+  const MILK=[];const herdDay=new Map();let MID=1;
+  const START=TODAY-470;
+  FARMS.forEach(f=>{f.fl=.8+RM()*.35;f.testDay=3+(f.id*7)%20});
+  for(const c of COWS){
+    const evs=(byCow.get(c.id)||[]).slice().sort((a,b)=>a.date-b.date);
+    const calvs=evs.filter(e=>e.type==='velage');if(!calvs.length)continue;
+    const exit=evs.find(e=>['vente','mort','reforme'].includes(e.type));
+    const f=FARMS[c.farm-1],cf=Math.max(.6,1+g2()*.12),sccBase=RM()<.14?250+RM()*600:40+RM()*120;
+    calvs.forEach((cv,i)=>{
+      const parity=c.lact0+1+i; // rang de la lactation
+      const pf=parity<=1?.82:parity===2?.95:1;
+      const dry=evs.find(e=>e.type==='tarissement'&&e.date>cv.date&&(!calvs[i+1]||e.date<calvs[i+1].date));
+      let end=Math.min(dry?dry.date:Infinity,calvs[i+1]?calvs[i+1].date-1:Infinity,exit?exit.date:Infinity,TODAY,cv.date+480);
+      const lvl=f.fl*cf*(BF[c.breed]||1)*pf;
+      for(let d=Math.max(cv.date,START);d<=end;d++){const y=Math.max(2,curve(d-cv.date)*lvl);herdDay.set(f.id*100000+d,(herdDay.get(f.id*100000+d)||0)+y)}
+      // contrôles mensuels au jour de contrôle de l'élevage
+      for(let m=0;m<17;m++){const dt=new Date(START*864e5);dt.setUTCDate(1);dt.setUTCMonth(dt.getUTCMonth()+m);const day=Math.round(dt.getTime()/864e5)+f.testDay-1;
+        if(day<cv.date+DIM0||day>end||day>TODAY||day<START)continue;
+        const dim=day-cv.date,kg=Math.max(2,curve(dim)*lvl*(1+g2()*.06));
+        const fat=3.55+.6*Math.exp(-.08*dim)+.0025*dim+g2()*.15,prot=3.02+(c.breed==='Montbéliarde'?.15:0)+.3*Math.exp(-.08*dim)+.0018*dim+g2()*.07;
+        const am=Math.round(kg*.55*10)/10,pm=Math.round((kg-am)*10)/10;
+        add({cow:c.id,type:'controle',date:day,am,pm,fat:Math.round(fat*100)/100,prot:Math.round(prot*100)/100,scc:Math.max(10,Math.round(sccBase*Math.exp(g2()*.45)))});
+      }
+    });
+  }
+  // livraisons : un relevé par mois (bon de la coopérative), puis des livraisons journalières pour le mois en cours
+  const t0=new Date(TODAY*864e5),curM=Math.round(Date.UTC(t0.getUTCFullYear(),t0.getUTCMonth(),1)/864e5);
+  for(const f of FARMS){
+    for(let m=-14;m<=0;m++){const a=new Date(curM*864e5);a.setUTCMonth(a.getUTCMonth()+m);const from=Math.round(a.getTime()/864e5);a.setUTCMonth(a.getUTCMonth()+1);const to=Math.min(Math.round(a.getTime()/864e5)-1,TODAY-1);
+      if(m<0){let s=0;for(let d=from;d<=to;d++)s+=herdDay.get(f.id*100000+d)||0;if(s>0)MILK.push({id:'m'+(MID++),farm:f.id,from,to,litres:Math.round(s*.93/1.03)})}
+      else for(let d=from;d<=to;d++){const s=herdDay.get(f.id*100000+d)||0;if(s>0)MILK.push({id:'m'+(MID++),farm:f.id,from:d,to:d,litres:Math.round(s*(.9+RM()*.06)/1.03)})}}
+  }
+  return {TECHS,FARMS,COWS,EVENTS:BASE_EVENTS,MILK};
 }

@@ -1,5 +1,5 @@
 -- Test des règles d'accès sur un PostgreSQL local (voir supabase/tests/README.md)
--- Lancer après supabase/tests/stub_auth.sql et supabase/migrations/0001_init.sql
+-- Lancer après supabase/tests/stub_auth.sql, supabase/migrations/0001_init.sql et 0002_lait.sql
 \set ON_ERROR_STOP 0
 insert into auth.users values ('00000000-0000-0000-0000-00000000000a'),('00000000-0000-0000-0000-0000000000b1'),('00000000-0000-0000-0000-0000000000b2'),('00000000-0000-0000-0000-0000000000c1');
 insert into technicians(name) values ('T1'),('T2');
@@ -39,3 +39,18 @@ set test.uid='00000000-0000-0000-0000-0000000000c1'; select string_agg(tag,',' o
 \echo '--- Eleveur F1 vend A1 (attendu OK), statut sold'
 insert into events(animal_id,farm_id,type,date,data) values (1,1,'vente',current_date,'{"dest":"elev"}');
 reset role; select status from animals where tag='A1';
+-- ---------- Production laitière (après supabase/migrations/0002_lait.sql) ----------
+set role authenticated;
+\echo '--- Eleveur F1 saisit un contrôle laitier sur A2 (attendu OK) et une livraison sur F1 (attendu OK)'
+set test.uid='00000000-0000-0000-0000-0000000000c1';
+insert into events(animal_id,farm_id,type,date,data) values (2,1,'controle',current_date,'{"am":12.5,"pm":10.1,"fat":3.9,"prot":3.2,"scc":180}');
+insert into milk_deliveries(farm_id,date_from,date_to,litres) values (1,current_date,current_date,410);
+\echo '--- Eleveur F1 livraison sur F2 (attendu ERREUR)'
+insert into milk_deliveries(farm_id,date_from,date_to,litres) values (2,current_date,current_date,300);
+\echo '--- T2 voit les livraisons (attendu 0), T1 (accès F2 accordé) voit F1 (attendu 1)'
+set test.uid='00000000-0000-0000-0000-0000000000b2'; select count(*) from milk_deliveries;
+set test.uid='00000000-0000-0000-0000-0000000000b1'; select count(*) from milk_deliveries;
+\echo '--- T1 relevé mensuel sur F2 (attendu OK), période à l''envers (attendu ERREUR)'
+insert into milk_deliveries(farm_id,date_from,date_to,litres) values (2,current_date-30,current_date-1,9200);
+insert into milk_deliveries(farm_id,date_from,date_to,litres) values (2,current_date,current_date-5,100);
+reset role;

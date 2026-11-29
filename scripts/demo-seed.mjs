@@ -1,4 +1,4 @@
-// Génère un fichier SQL de données fictives (40 élevages, 4 techniciens) pour essayer l'application
+// Génère un fichier SQL de données fictives (40 élevages, 4 techniciens, contrôles laitiers et livraisons) pour essayer l'application
 // sur une base Supabase de test. Usage : npm run demo-seed  -> supabase/seed_demo.sql
 // À ne PAS exécuter sur la base réelle du centre.
 import { generateDemo } from '../src/demo.js';
@@ -27,6 +27,9 @@ for (const e of evs) {
 }
 for (let i = 0; i < rows.length; i += 500)
   out.push('insert into events (animal_id,farm_id,type,date,tech_id,data) values\n' + rows.slice(i, i + 500).join(',\n') + ';');
+const mrows = D.MILK.map(m => `(${m.farm},${q(ymd(m.from))},${q(ymd(m.to))},${m.litres})`);
+for (let i = 0; i < mrows.length; i += 500)
+  out.push('insert into milk_deliveries (farm_id,date_from,date_to,litres) values\n' + mrows.slice(i, i + 500).join(',\n') + ';');
 out.push("select setval(pg_get_serial_sequence('technicians','id'), (select max(id) from technicians));");
 out.push("select setval(pg_get_serial_sequence('farms','id'), (select max(id) from farms));");
 out.push("select setval(pg_get_serial_sequence('animals','id'), (select max(id) from animals));");

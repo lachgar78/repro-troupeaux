@@ -6,6 +6,9 @@ En français et en arabe, installable sur téléphone, utilisable sans réseau (
 - **Centre (administrateur)** : tous les élevages, indicateurs, classement des techniciens, autorisations d'accès.
 - **Technicien** : ses élevages (plus ceux autorisés par le centre), tâches du jour, saisie des IA et diagnostics.
 - **Éleveur** : son élevage uniquement ; il déclare vêlages, chaleurs, tarissements et mouvements.
+- **Production laitière** : lait livré par chaque élevage (chaque jour ou par période, bon de la coopérative) et contrôle laitier mensuel
+  de chaque vache. Calculs selon l'ICAR : lait du jour (matin + soir), lactation par la méthode des intervalles, lait 305 jours
+  (réel, ou projeté avec la courbe de Wilmink), matière grasse et protéines, lait corrigé énergie (ECM), cellules somatiques.
 
 Les règles d'accès sont appliquées par le serveur (sécurité par ligne de PostgreSQL), pas seulement par l'application.
 
@@ -15,9 +18,11 @@ Les règles d'accès sont appliquées par le serveur (sécurité par ligne de Po
 |---|---|
 | `index.html`, `src/` | l'application (HTML, CSS, JavaScript, sans framework) |
 | `src/store.js` | connexion, chargement des données, file d'attente hors réseau |
+| `src/milk.js` | calculs de production laitière (méthodes ICAR) |
 | `src/demo.js` | données fictives du mode démonstration |
 | `public/` | icônes, manifeste et service worker (installation sur téléphone, hors réseau) |
 | `supabase/migrations/0001_init.sql` | tables, règles d'accès, déclencheurs |
+| `supabase/migrations/0002_lait.sql` | production laitière : livraisons et contrôle laitier |
 | `supabase/tests/` | tests des règles d'accès sur un PostgreSQL local |
 | `scripts/demo-seed.mjs` | génère des données fictives pour une base de **test** |
 | `tests/` | tests automatiques (mode démo, et bout en bout avec base locale) |
@@ -29,6 +34,7 @@ Sans configuration Supabase, l'application démarre en **mode démonstration** a
 ### 1. Créer la base (Supabase)
 1. Créer un compte sur [supabase.com](https://supabase.com), puis un projet (région la plus proche : Europe).
 2. Menu **SQL Editor** : coller tout le contenu de `supabase/migrations/0001_init.sql`, puis **Run**.
+   Ensuite, dans une nouvelle requête, coller `supabase/migrations/0002_lait.sql`, puis **Run**.
 3. Menu **Authentication > Sign In / Providers** : laisser **Email** activé et **désactiver « Allow new users to sign up »** (seul le centre crée les comptes).
 
 ### 2. Saisir les techniciens et les élevages
@@ -75,6 +81,7 @@ npm install
 npm run dev          # mode démonstration si .env est absent ; sinon copier .env.example en .env
 npm run build
 npm test             # mode démonstration, chaque écran en FR et AR sur un écran de téléphone
+node tests/milk-unit.mjs   # calculs laitiers (méthode ICAR) sur des exemples calculés à la main
 ```
 Tests de la base et de bout en bout (PostgreSQL local et Playwright) : voir `supabase/tests/README.md`.
 

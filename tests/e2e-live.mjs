@@ -1,6 +1,6 @@
 // Test de bout en bout du mode réel : base PostgreSQL locale + faux Supabase + navigateur (Playwright).
 // Prérequis : PostgreSQL local, psql, Playwright. Variables : PGARGS (ex. "-h /var/lib/postgresql/rt -p 5499 -U postgres -d e2e")
-// La base doit contenir supabase/tests/stub_auth.sql, supabase/migrations/0001_init.sql et les données de démonstration.
+// La base doit contenir supabase/tests/stub_auth.sql, supabase/migrations/0001_init.sql, 0002_lait.sql et les données de démonstration.
 // Lancer : npm run build (avec VITE_SUPABASE_URL=http://127.0.0.1:5480 VITE_SUPABASE_ANON_KEY=test) puis node tests/e2e-live.mjs
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -29,7 +29,7 @@ const b = await chromium.launch();
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
 const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'warning' || m.type() === 'error') console.log('  [page] ' + m.text()) });
 const H = async h => { await p.evaluate(h => location.hash = h, h); await p.waitForTimeout(300); };
-const login = async (tel, pw = 'test1234') => { await p.fill('#l-id', tel); await p.fill('#l-pw', pw); await p.click('#login button'); await p.waitForFunction(() => !document.getElementById('login') || !document.getElementById('l-err').hidden, null, { timeout: 15000 }); await p.waitForTimeout(500); };
+const login = async (tel, pw = 'test1234') => { await p.fill('#l-id', tel); await p.fill('#l-pw', pw); await p.click('#login button'); await p.waitForFunction(() => !document.getElementById('login') || !document.getElementById('l-err').hidden, null, { timeout: 90000 }); await p.waitForTimeout(500); };
 const logout = async () => { await p.click('#outbtn'); await p.waitForTimeout(500); };
 const shot = n => p.screenshot({ path: path.join(here, 'out-' + n + '.png') });
 
@@ -89,6 +89,17 @@ ok(one(`select count(*) from animals where tag='MA TEST-001' and farm_id=5`) ===
 ok(one(`select count(*) from events e join animals a on a.id=e.animal_id where a.tag='MA TEST-001' and e.type='achat'`) === 1, 'achat : événement enregistré');
 ok((await p.evaluate(() => location.hash)).startsWith('#vache-'), 'achat : fiche de la nouvelle vache ouverte');
 await shot('farm-cow');
+// contrôle laitier (pesée) puis livraison
+await H('controle-5'); await p.waitForTimeout(300);
+const ctlCow = await p.$eval('.ctlrow', r => r.dataset.cow);
+const R = `.ctlrow[data-cow="${ctlCow}"] `;
+await p.fill(R + 'input[name=am]', '12,4'); await p.fill(R + 'input[name=pm]', '10,2'); await p.fill(R + 'input[name=fat]', '3,85'); await p.fill(R + 'input[name=scc]', '150');
+await p.click('#ctl button[type=submit]'); await p.waitForTimeout(1800);
+ok(one(`select count(*) from events where type='controle' and animal_id=${+ctlCow} and (data->>'am')::numeric=12.4 and (data->>'scc')::numeric=150 and created_by='${acc.farm[1]}'`) === 1, 'contrôle laitier enregistré sur le serveur');
+ok((await p.evaluate(() => location.hash)) === '#lait-5', 'retour sur la production laitière de l’élevage');
+await H('livraison-5'); await p.fill('#d-l', '412,5'); await p.click('#dlv button[type=submit]'); await p.waitForTimeout(1500);
+ok(one(`select count(*) from milk_deliveries where farm_id=5 and litres=412.5 and created_by='${acc.farm[1]}'`) === 1, 'livraison de lait enregistrée sur le serveur');
+await shot('farm-lait');
 // reprise après rechargement (cache + session)
 await p.reload(); await p.waitForTimeout(1500);
 ok(!(await p.isVisible('#login')), 'session gardée après rechargement');

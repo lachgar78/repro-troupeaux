@@ -60,6 +60,8 @@ export function mapEvent(r) {
   if (r.tech_id != null) e.tech = +r.tech_id;
   return e;
 }
+export function mapMilk(r) { return { id: r.id, farm: +r.farm_id, from: dn(r.date_from), to: dn(r.date_to), litres: +r.litres, note: r.note || null }; }
+function milkRow(m) { return { id: m.id, farm_id: m.farm, date_from: ymd(m.from), date_to: ymd(m.to), litres: m.litres, note: m.note || null }; }
 export function mapGrant(r) {
   return { id: String(r.id), tech: +r.tech_id, farm: +r.farm_id, status: r.status, reason: r.reason || 'rempl',
     from: dn(r.valid_from), until: dn(r.valid_until), asked: dn(r.requested_at) };
@@ -76,9 +78,11 @@ function build(raw, today) {
   const EVENTS = raw.events.map(mapEvent);
   const seen = new Set(EVENTS.map(e => e.id));
   for (const q of (rd(QUEUE) || [])) if (q.kind === 'event' && !seen.has(q.row.id)) EVENTS.push(mapEvent(q.row));
+  const MILK = (raw.milk || []).map(mapMilk), seenM = new Set(MILK.map(m => m.id));
+  for (const q of (rd(QUEUE) || [])) if (q.kind === 'milk' && !seenM.has(q.row.id)) MILK.push(mapMilk(q.row));
   return {
     role, name: p.display_name || '', TECHS: raw.techs.map(mapTech), FARMS: raw.farms.map(mapFarm),
-    COWS: raw.animals.map(r => mapCow(r, today)), EVENTS, GRANTS: raw.grants.map(mapGrant),
+    COWS: raw.animals.map(r => mapCow(r, today)), EVENTS, MILK, GRANTS: raw.grants.map(mapGrant),
     DIR: raw.dir.map(r => ({ id: +r.id, name: r.name, zone: r.zone || '', tech: +r.tech_id }))
   };
 }
@@ -93,16 +97,17 @@ export async function load(today) {
   const { data: prof, error: pe } = await sb.rpc('my_profile');
   if (pe) throw pe;
   if (!prof || !prof.length) { const e = new Error('noprofile'); e.code = 'noprofile'; throw e; }
-  const [techs, farms, animals, events, grants, dirRes] = await Promise.all([
+  const [techs, farms, animals, events, grants, dirRes, milk] = await Promise.all([
     all('technicians', 'id,name,phone,zone,base_town,base_lat,base_lng'),
     all('farms', 'id,name,breeder,phone,commune,zone,lat,lng,tech_id'),
     all('animals', 'id,farm_id,base_farm_id,tag,breed,birth_date,heifer,lact0,bought_on'),
     all('events', 'id,animal_id,farm_id,type,date,tech_id,data', 'id', q => q.is('deleted_at', null)),
     all('access_grants', 'id,tech_id,farm_id,status,reason,valid_from,valid_until,requested_at'),
-    sb.rpc('farm_directory')
+    sb.rpc('farm_directory'),
+    all('milk_deliveries', 'id,farm_id,date_from,date_to,litres,note', 'id', q => q.is('deleted_at', null))
   ]);
   if (dirRes.error) throw dirRes.error;
-  const raw = { profile: prof[0], techs, farms, animals, events, grants, dir: dirRes.data || [] };
+  const raw = { profile: prof[0], techs, farms, animals, events, grants, dir: dirRes.data || [], milk };
   wr(CACHE, { at: Date.now(), raw });
   return build(raw, today);
 }
@@ -119,6 +124,15 @@ export function addEvent(e, farmId) {
   return flush();
 }
 
+// Une livraison de lait suit le même chemin (file d'attente hors réseau)
+export function addMilk(m) {
+  const q = rd(QUEUE) || [];
+  q.push({ kind: 'milk', row: milkRow(m) });
+  wr(QUEUE, q);
+  return flush();
+}
+const TABLE = { event: 'events', milk: 'milk_deliveries' };
+
 let flushing = null;
 export function flush() {
   if (flushing) return flushing;
@@ -129,7 +143,7 @@ export function flush() {
       const q = rd(QUEUE) || [];
       if (!q.length) break;
       const item = q[0];
-      const { error } = await sb.from('events').insert(item.row);
+      const { error } = await sb.from(TABLE[item.kind] || 'events').insert(item.row);
       if (error && error.code !== '23505') {
         // erreur réseau : on réessaiera plus tard ; refus du serveur : on met de côté pour ne pas bloquer la file
         if (!error.code || error.code === 'PGRST301' || /fetch|network/i.test(error.message || '')) break;

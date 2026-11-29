@@ -1,5 +1,6 @@
 import {generateDemo} from './demo.js';
 import * as store from './store.js';
+import * as milk from './milk.js';
 /* ---------- Langues ---------- */
 const S={
 app:['Repro Troupeaux','متابعة التناسل'],
@@ -108,6 +109,41 @@ next_wait:['Attendre la période d’insémination (dès 60 j après vêlage).',
 myFarm:['Mon élevage','ضيعتي'],techLabel:['Technicien','التقني'],tech_myres:['Mes résultats','نتائجي'],
 notAllowed:["Cette page n'est pas accessible avec ce profil.",'هذه الصفحة غير متاحة لهذا الحساب.'],
 chooseCow:['Choisir un animal','اختر حيوانا'],openAll:['Voir tout','عرض الكل'],
+nav_milk:['Lait','الحليب'],ml_title:['Production laitière','الإنتاج الحليبي'],e_controle:['Contrôle laitier','مراقبة حليبية'],
+ml_cur:['Livré en {0}','المسلَّم في {0}'],ml_curTo:['au {0}','إلى غاية {0}'],ml_perCow:['Litres par vache traite et par jour ({0})','لتر لكل بقرة حلوب في اليوم ({0})'],ml_inMilk:['Vaches en lactation','أبقار في فترة الحلب'],
+ml_chart:['Lait livré par mois','الحليب المسلَّم شهريا'],ml_lgDel:['Livré (litres)','المسلَّم (لتر)'],ml_lgEst:['Estimé par le contrôle laitier','التقدير حسب المراقبة الحليبية'],
+ml_gapNote:['L’écart entre le lait estimé et le lait livré correspond surtout au lait des veaux, à la consommation de la ferme et aux pertes. Mois en cours : partiel.','الفرق بين الحليب المقدَّر والمسلَّم يمثل أساسا حليب العجول والاستهلاك في الضيعة والضياع. الشهر الحالي: جزئي.'],
+ml_last:['Dernier contrôle laitier','آخر مراقبة حليبية'],ml_lastOn:['Contrôle du {0}','مراقبة يوم {0}'],ml_noCtl:['Aucun contrôle laitier saisi.','لم تُدخل أي مراقبة حليبية.'],
+ml_nTested:['Vaches contrôlées','الأبقار المراقَبة'],ml_avgKg:['Lait moyen (kg/j)','متوسط الحليب (كلغ/يوم)'],ml_fat:['TB moyen','متوسط الدهون'],ml_prot:['TP moyen','متوسط البروتين'],
+ml_sccHigh:['Cellules > 200 000/ml','الخلايا > 200 000/مل'],ml_ecm:['Lait corrigé énergie (ECM)','الحليب المصحح بالطاقة (ECM)'],
+ml_lacts:['Lactations (méthode ICAR)','مواسم الحلب (طريقة ICAR)'],ml_herd305:['Moyenne 305 jours de l’étable','متوسط 305 أيام للقطيع'],
+ml_herd305n:['Lactations terminées ou de plus de 305 j sur les 12 derniers mois · n = {0}','مواسم منتهية أو تجاوزت 305 أيام خلال آخر 12 شهرا · n = {0}'],ml_cur305:['Lactations en cours','مواسم الحلب الجارية'],
+ml_cow:['Vache','البقرة'],ml_dim:['JL','أيام'],ml_dimL:['Jours de lactation','أيام الحلب'],ml_milk:['Lait','الحليب'],ml_cum:['Cumul','المجموع'],ml_305:['305 j','305 يوم'],
+ml_proj:['projeté','متوقع'],ml_real:['réel','فعلي'],ml_peak:['Pic','الذروة'],ml_rank:['Lact.','الموسم'],ml_scc:['Cellules','الخلايا'],ml_tb:['TB','الدهون'],ml_tp:['TP','البروتين'],
+ml_alerts:['À surveiller','للمتابعة'],al_scc2:['Cellules élevées à 2 contrôles de suite (mammite probable)','خلايا مرتفعة في مراقبتين متتاليتين (التهاب ضرع محتمل)'],
+al_keto:['TB/TP au-dessus de 1,5 en début de lactation (risque de cétose)','نسبة الدهون/البروتين فوق 1,5 في بداية الحلب (خطر الكيتوزية)'],al_acid:['TB/TP en dessous de 1 (risque d’acidose)','نسبة الدهون/البروتين أقل من 1 (خطر الحموضة)'],
+al_noctl:['Pas de contrôle depuis plus de 45 jours','بدون مراقبة منذ أكثر من 45 يوما'],
+ml_ctlBtn:['Saisir le contrôle laitier','إدخال المراقبة الحليبية'],ml_delBtn:['Saisir une livraison','إدخال تسليم الحليب'],ml_dels:['Livraisons','التسليمات'],ml_noDel:['Aucune livraison saisie.','لا توجد تسليمات مُدخلة.'],
+ml_methods:['Calculs selon les règles de l’ICAR (comité international pour le contrôle des performances) : lait du jour = traite du matin + traite du soir (une seule traite pesée : × 2) ; lactation par la méthode des intervalles (Fleischmann) ; lait 305 jours arrêté au 305e jour, et projeté avec la courbe de Wilmink pour une lactation en cours (dès 3 contrôles) ; matière grasse et protéines en kg par la même méthode ; lait corrigé énergie (ECM, formule de Sjaunja) ; seuil de 200 000 cellules/ml. Les contrôles des 4 premiers jours après vêlage ne sont pas retenus. 1 litre = 1,03 kg.','الحسابات وفق قواعد ICAR (اللجنة الدولية لمراقبة الإنتاج): حليب اليوم = حلبة الصباح + حلبة المساء (عند وزن حلبة واحدة: × 2)؛ الموسم بطريقة الفترات (Fleischmann)؛ حليب 305 أيام يتوقف عند اليوم 305، ويُتوقَّع بمنحنى Wilmink للموسم الجاري (ابتداء من 3 مراقبات)؛ الدهون والبروتين بالكلغ بنفس الطريقة؛ الحليب المصحح بالطاقة (ECM، معادلة Sjaunja)؛ عتبة 200 000 خلية/مل. لا تُعتمد مراقبات الأيام الأربعة الأولى بعد الولادة. 1 لتر = 1,03 كلغ.'],
+ml_ctlTitle:['Contrôle laitier','المراقبة الحليبية'],ml_ctlNote:['Pesez le lait de chaque vache au matin et au soir. Les taux (TB, TP) et les cellules peuvent être ajoutés plus tard, à l’arrivée des résultats du laboratoire : choisissez la même date.','زن حليب كل بقرة في الصباح والمساء. يمكن إضافة نسب الدهون والبروتين والخلايا لاحقا عند وصول نتائج المختبر: اختر نفس التاريخ.'],
+ml_mode:['Pesée','الوزن'],ml_m2:['Matin + soir','الصباح + المساء'],ml_m1:['Total du jour','مجموع اليوم'],ml_am:['Matin (kg)','الصباح (كلغ)'],ml_pm:['Soir (kg)','المساء (كلغ)'],ml_kg:['Total (kg)','المجموع (كلغ)'],
+ml_fatF:['TB (%)','الدهون (%)'],ml_protF:['TP (%)','البروتين (%)'],ml_sccF:['Cellules (×1000/ml)','الخلايا (×1000/مل)'],ml_lastKg:['dernier : {0} kg','آخر وزن: {0} كلغ'],
+ml_lab:['Résultats du laboratoire (CSV)','نتائج المختبر (CSV)'],ml_labBtn:['Importer le fichier du laboratoire','استيراد ملف المختبر'],
+ml_labNote:['Colonnes reconnues : numéro de boucle, TB, TP, cellules (et lait). Séparateur point-virgule ou virgule. Les valeurs remplissent le formulaire : vérifiez puis enregistrez.','الأعمدة المعتمدة: رقم الحلقة، الدهون، البروتين، الخلايا (والحليب). الفاصل فاصلة منقوطة أو فاصلة. تملأ القيم الاستمارة: تحقق ثم احفظ.'],
+ml_labDone:['{0} vache(s) remplie(s), {1} numéro(s) inconnu(s)','تم ملء {0} بقرة، {1} رقم غير معروف'],ml_labBad:['Fichier non reconnu : il faut une colonne « boucle » ou « numéro ».','ملف غير معروف: يلزم عمود «الحلقة» أو «الرقم».'],
+ml_save:['Enregistrer le contrôle','حفظ المراقبة'],ml_savedN:['Contrôle enregistré : {0} vache(s)','تم حفظ المراقبة: {0} بقرة'],ml_none:['Aucune valeur saisie.','لم يتم إدخال أي قيمة.'],
+ml_errV:['Valeur hors limites pour {0} : {1}','قيمة غير مقبولة للبقرة {0}: {1}'],ml_noLact:['Aucune vache en lactation dans cet élevage.','لا توجد أبقار في فترة الحلب في هذه الضيعة.'],
+ml_delTitle:['Livraison de lait','تسليم الحليب'],ml_delNote:['Lait livré au centre de collecte ou à la coopérative : chaque jour, ou le total d’une période inscrit sur le bon de la coopérative.','الحليب المسلَّم لمركز التجميع أو التعاونية: يوميا، أو مجموع فترة كما في وصل التعاونية.'],
+ml_dDay:['Livraison du jour','تسليم اليوم'],ml_dPer:['Total d’une période','مجموع فترة'],ml_from:['Du','من'],ml_to:['Au','إلى'],ml_litres:['Quantité (litres)','الكمية (لتر)'],ml_note:['Remarque','ملاحظة'],
+ml_errL:['Indiquez une quantité en litres.','أدخل الكمية باللتر.'],ml_errP:['Période invalide.','فترة غير صالحة.'],ml_errOv:['Une livraison couvre déjà cette période.','يوجد تسليم يغطي هذه الفترة.'],ml_delSaved:['Livraison enregistrée : {0} L','تم حفظ التسليم: {0} لتر'],
+ml_lastLact:['Lactation en cours','موسم الحلب الحالي'],ml_prevLacts:['Lactations précédentes','المواسم السابقة'],ml_lactN:['Lactation {0}','الموسم {0}'],ml_calvOn:['vêlage le {0}','ولادة في {0}'],
+ml_curve:['Courbe de lactation','منحنى الحلب'],ml_lgTests:['Contrôles (kg/j)','المراقبات (كلغ/يوم)'],ml_lgFit:['Courbe ajustée (Wilmink)','المنحنى المعدَّل (Wilmink)'],
+ml_tests:['Contrôles','المراقبات'],ml_dried:['tarie le {0}','جُففت في {0}'],ml_noData:['Pas encore de contrôle laitier pour cette lactation.','لا توجد بعد مراقبة حليبية لهذا الموسم.'],
+ml_flag_gap:['Plus de 75 jours entre deux contrôles : résultat moins précis.','أكثر من 75 يوما بين مراقبتين: نتيجة أقل دقة.'],ml_flag_late1:['Premier contrôle plus de 75 jours après le vêlage : résultat moins précis.','أول مراقبة بعد أكثر من 75 يوما من الولادة: نتيجة أقل دقة.'],
+ml_flag_at:['Une seule traite pesée sur certains contrôles : lait du jour estimé (× 2).','وزن حلبة واحدة في بعض المراقبات: حليب اليوم مقدَّر (× 2).'],
+ml_vl:['L/vache/j','لتر/بقرة/يوم'],ml_kgd:['kg/j','كلغ/يوم'],ml_L:['L','لتر'],ml_kgU:['kg','كلغ'],ml_delOf:['Livré ({0})','المسلَّم ({0})'],ml_avg305:['Moy. 305 j','متوسط 305 يوم'],
+ml_FP:['TB/TP','الدهون/البروتين'],ml_lactNow:['{0} en lactation','{0} في فترة الحلب'],ml_partial:['en cours','جار'],ml_period:['du {0} au {1}','من {0} إلى {1}'],
+ml_projFew:['Lait 305 j projeté à partir de {0} contrôles : estimation encore approximative (± 15 %), plus fiable à partir de 6 contrôles.','حليب 305 أيام متوقع انطلاقا من {0} مراقبات: تقدير تقريبي (± 15%)، يصبح أدق ابتداء من 6 مراقبات.'],ml_csv:['Exporter les lactations (CSV)','تصدير المواسم (CSV)'],ml_ofTot:['{0} % des vaches contrôlées','{0}% من الأبقار المراقَبة'],
 };
 let lang='fr';
 try{lang=localStorage.getItem('rt-lang')||'fr'}catch(e){}
@@ -124,10 +160,12 @@ const nf=(v,d)=>v==null?'—':v.toFixed(d).replace('.',',');
 
 let TECHS=[],FARMS=[],COWS=[],BASE_EVENTS=[],DIR=[];
 let COWMAP=new Map(),FARMMAP=new Map(),TECHMAP=new Map(),DIRMAP=new Map();
-let USER_COWS=[];
+let USER_COWS=[],MILK=[],USER_MILK=[];
+const saveUserMilk=()=>{if(store.LIVE)return;try{localStorage.setItem('rt-user-milk',JSON.stringify(USER_MILK))}catch(e){}};
 const saveUserCows=()=>{if(store.LIVE)return;try{localStorage.setItem('rt-user-cows',JSON.stringify(USER_COWS))}catch(e){}};
 function setData(d){
-  TECHS=d.TECHS;FARMS=d.FARMS;COWS=d.COWS;BASE_EVENTS=d.EVENTS;
+  TECHS=d.TECHS;FARMS=d.FARMS;COWS=d.COWS;BASE_EVENTS=d.EVENTS;MILK=d.MILK||[];
+  if(!store.LIVE){try{USER_MILK=JSON.parse(localStorage.getItem('rt-user-milk')||'[]')||[]}catch(e){USER_MILK=[]}}
   COWS.forEach(c=>{if(c.farm0==null)c.farm0=c.farm});
   if(!store.LIVE){try{USER_COWS=JSON.parse(localStorage.getItem('rt-user-cows')||'[]')||[]}catch(e){USER_COWS=[]}USER_COWS.forEach(c=>COWS.push(c))}
   DIR=d.DIR||FARMS.map(f=>({id:f.id,name:f.name,zone:f.zone,tech:f.tech}));
@@ -148,13 +186,13 @@ const gState=g=>g.status==='active'&&g.until!=null&&g.until<TODAY?'expired':g.st
 const grantFor=(tech,farm)=>GRANTS.find(g=>g.tech===tech&&g.farm===farm&&gState(g)==='active');
 
 /* ---------- Analyse : cycles, résultats d'IA, statuts ---------- */
-let A={},IAINFO=new Map();
-const ORD={achat:-1,velage:0,chaleur:1,transfert:1,ia:2,diag:3,avort:4,tarissement:4,reforme:5,vente:5,mort:5};
+let A={},IAINFO=new Map(),MCACHE=new Map();
+const ORD={achat:-1,velage:0,controle:1,chaleur:1,transfert:1,ia:2,diag:3,avort:4,tarissement:4,reforme:5,vente:5,mort:5};
 const EXITS=['reforme','vente','mort'];
 function analyze(){
   const by=new Map();
   for(const e of BASE_EVENTS.concat(USER)){if(!by.has(e.cow))by.set(e.cow,[]);by.get(e.cow).push(e)}
-  A={};IAINFO=new Map();
+  A={};IAINFO=new Map();MCACHE=new Map();
   for(const c of COWS){
     const evs=(by.get(c.id)||[]).slice().sort((a,b)=>a.date-b.date||ORD[a.type]-ORD[b.type]);
     const cycles=[];c.farm=c.farm0;let cur=(c.heifer||c.bought)?{calv:null,prev:null,parity:0,ias:[],other:[]}:null,last=null,k=0,reform=null;
@@ -310,20 +348,22 @@ const P={
  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
  chat:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
  sms:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+ milk:'<path d="M8 2h8"/><path d="M9 2v2.8a4 4 0 0 1-.7 2.2l-.6.9A4 4 0 0 0 7 10.2V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.8a4 4 0 0 0-.7-2.3l-.6-.9A4 4 0 0 1 15 4.8V2"/><path d="M7 15a6.5 6.5 0 0 1 5 0 6.5 6.5 0 0 0 5 0"/>',
+ flask:'<path d="M10 2v7.5L4.2 19.2A1.5 1.5 0 0 0 5.5 21.5h13a1.5 1.5 0 0 0 1.3-2.3L14 9.5V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/>',
  copy:'<rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
 };
 const ico=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
-const IC={dash:ico('chart'),farms:ico('farm'),techs:ico('users'),todo:ico('todo'),entry:ico('plus'),perf:ico('trend'),inv:ico('layers'),bell:ico('bell')};
+const IC={dash:ico('chart'),farms:ico('farm'),techs:ico('users'),todo:ico('todo'),entry:ico('plus'),perf:ico('trend'),inv:ico('layers'),bell:ico('bell'),milk:ico('milk')};
 const KICON={tgest:'heart',tdet:'flame',tria1:'target',trall:'syringe',iaf:'repeat',p3:'layers',ivia1:'clock',iviaf:'hourglass',ivv:'calendar',p90:'alert',age1:'baby',avort:'alert',refinf:'logout',nia:'syringe'};
-const EICON={ia:'syringe',diag:'steth',velage:'baby',chaleur:'flame',avort:'alert',tarissement:'drop',reforme:'logout',achat:'login',vente:'tag',mort:'cross',transfert:'truck'};
+const EICON={ia:'syringe',diag:'steth',velage:'baby',chaleur:'flame',avort:'alert',tarissement:'drop',reforme:'logout',achat:'login',vente:'tag',mort:'cross',transfert:'truck',controle:'milk'};
 const AICON={insem:'syringe',heat:'flame',diag:'steth',calv:'baby',dry:'drop'};
 const CHEV='<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>';
 
 /* ---------- Routage ---------- */
 function navItems(){
-  if(role.type==='admin')return[['tableau','nav_home','dash'],['elevages','nav_farms','farms'],['saisie','nav_entry','entry'],['techniciens','nav_techs','techs'],['a-faire','nav_todo','todo']];
-  if(role.type==='tech')return[['a-faire','nav_todo','todo'],['elevages','nav_farms','farms'],['saisie','nav_entry','entry'],['technicien-'+role.id,'nav_perf','perf'],['inventaire','nav_inv','inv']];
-  return[['elevage-'+role.id,'nav_herd','farms'],['inventaire','nav_inv','inv'],['saisie','nav_entry','entry'],['a-faire','nav_todo','todo'],['alertes','al_short','bell']];
+  if(role.type==='admin')return[['tableau','nav_home','dash'],['elevages','nav_farms','farms'],['saisie','nav_entry','entry'],['lait','nav_milk','milk'],['techniciens','nav_techs','techs']];
+  if(role.type==='tech')return[['a-faire','nav_todo','todo'],['elevages','nav_farms','farms'],['saisie','nav_entry','entry'],['lait','nav_milk','milk'],['technicien-'+role.id,'nav_perf','perf']];
+  return[['elevage-'+role.id,'nav_herd','farms'],['inventaire','nav_inv','inv'],['saisie','nav_entry','entry'],['lait-'+role.id,'nav_milk','milk'],['a-faire','nav_todo','todo']];
 }
 const homeRoute=()=>navItems()[0][0];
 let READY=false;
@@ -343,13 +383,16 @@ function route(){
   else if(name==='inventaire'&&(!id||canFarm(id)))html=vInv(id);
   else if(name==='acces'&&role.type==='admin')html=vAccess();
   else if(name==='carte')html=vMap();
+  else if(name==='lait'&&(!id||canFarm(id)))html=vMilk(id);
+  else if(name==='controle'&&id&&canFarm(id))html=vControl(id);
+  else if(name==='livraison'&&id&&canFarm(id))html=vDeliv(id);
   else if(name==='saisie')html=vEntry(id&&COWMAP.has(id)&&canFarm(COWMAP.get(id).farm)?id:null);
   else{location.replace('#'+homeRoute());return}
   document.getElementById('main').innerHTML='<div class="wrap">'+syncBanner()+html+'</div>';
   const top=navItems().map(x=>x[0]);
   document.getElementById('bellbtn').classList.toggle('on',name==='alertes');renderKey();document.getElementById('keybtn').classList.toggle('on',name==='acces');
   document.getElementById('nav').innerHTML='<div class="tabs-in">'+navItems().map(([r,l,ic])=>{
-    const on=h===r||(r==='elevages'&&(name==='elevage'||name==='vache'))||(r==='techniciens'&&name==='technicien')||(r.startsWith('saisie')&&name==='saisie')||(role.type==='farm'&&r===top[0]&&name==='vache');
+    const on=h===r||(r==='elevages'&&(name==='elevage'||name==='vache'))||(r==='techniciens'&&name==='technicien')||(r.startsWith('saisie')&&name==='saisie')||(role.type==='farm'&&r===top[0]&&name==='vache')||(r.startsWith('lait')&&['lait','controle','livraison'].includes(name));
     return `<a class="tab${on?' on':''}${r.startsWith('saisie')?' fab':''}" href="#${r}"${on?' aria-current="page"':''}>${`<span class="pill">${IC[ic]}</span>`}<span>${t(l)}</span></a>`}).join('')+'</div>';
   if(name==='saisie')bindEntry();
   if(name==='elevages')bindSort();
@@ -359,6 +402,9 @@ function route(){
   if(name==='carte')bindMap();
   if(name==='elevages'&&role.type==='tech')bindReq();
   if(name==='vache')bindExport(id);
+  if(name==='lait'&&(id||visFarms().length===1))bindMilk(id||visFarms()[0].id);
+  if(name==='controle')bindControl(id);
+  if(name==='livraison')bindDeliv(id);
   window.scrollTo(0,0);
 }
 
@@ -461,6 +507,7 @@ function vDash(){
   return `${greet(t('all'),t('farmsN',FARMS.length,nc,TECHS.length)+' · '+t('p'+(periodDays===365?12:periodDays===180?6:3)))}${store.LIVE?'':`<span class="note" style="margin:-10px 0 0">${t('mockFull')}</span>`}
   ${hero(K)}
   <div class="summary">${['insem','diag','calv'].map(k=>`<a class="sum k-${k}" href="#a-faire"><span class="ti">${ico(AICON[k])}</span><b>${cnt[k]}</b><span>${t('a_'+k)}</span></a>`).join('')}</div>
+  ${milkCard(fids,'lait')}
   <a class="btn ghost" href="#carte" style="align-self:flex-start">${ico('pin')} ${t('map_open')}</a>
   <section><h2>${t('indicators')}</h2><div class="tiles">${KORDER.map(k=>tile(k,K)).join('')}</div><p class="note" style="margin:0">${t('kn_tgest')}</p></section>
   ${monthlyChart({})}
@@ -491,6 +538,7 @@ function vFarm(id){
   return `${back}${role.type==='farm'?greet(esc(f.breeder),esc(f.name)+' · '+cows.length+' '+t('cows')):''}<div class="head"><span class="eyebrow">${role.type==='farm'?t('myFarm'):esc(f.commune)+' · '+esc(f.zone)}</span><h1>${esc(f.name)}</h1>
   <dl class="kv"><dt>${t('breeder')}</dt><dd>${esc(f.breeder)}</dd><dt>${t('mainTech')}</dt><dd>${esc(TECHMAP.get(f.tech).name)}</dd><dt>${t('effectif')}</dt><dd class="num">${cows.length} ${t('cows')}</dd><dt>${t('location')}</dt><dd>${esc(f.commune)} · <span class="num">${f.lat.toFixed(4)}, ${f.lng.toFixed(4)}</span><div class="locbtns"><a class="chip info" href="https://www.google.com/maps/dir/?api=1&amp;destination=${f.lat},${f.lng}" target="_blank" rel="noopener">${ico('pin')} ${t('route')}</a><a class="chip info" href="#carte" data-focus="${f.id}">${ico('chart')} ${t('map_open')}</a></div></dd></dl></div>
   ${hero(K)}
+  ${milkCard([id],'lait-'+id)}
   ${herdBar([id],'inventaire-'+id)}
   <section><h2>${t('indicators')}</h2><div class="tiles">${KORDER.map(k=>tile(k,K)).join('')}</div><p class="note" style="margin:0">${t('kn_tgest')}</p></section>
   <section><h2>${t('tasks')}</h2><div class="groups">${alertGroups([id],4)}</div></section>
@@ -532,6 +580,7 @@ function evLine(e,c){
   if(e.type==='achat'){if(e.prov)sub.push(esc(e.prov));if(e.price)sub.push(e.price.toLocaleString('fr-FR')+' '+t('dh'))}
   if(e.type==='vente'){if(e.dest)sub.push(t('d_'+e.dest));if(e.buyer)sub.push(esc(e.buyer));if(e.price)sub.push(e.price.toLocaleString('fr-FR')+' '+t('dh'))}
   if(e.type==='mort'&&e.cause)sub.push(t('c_'+e.cause));
+  if(e.type==='controle'){const y=milk.dayYield(e);if(y.kg!=null)sub.push(nf(y.kg,1)+' '+t('ml_kgd')+(y.method==='AT'?' (×2)':''));if(e.fat!=null)sub.push(t('ml_tb')+' '+nf(+e.fat,2));if(e.prot!=null)sub.push(t('ml_tp')+' '+nf(+e.prot,2));if(e.scc!=null)sub.push(t('ml_scc')+' '+fmtN(+e.scc)+' ×1000')}
   if(e.type==='transfert')sub.push(esc(FARMMAP.get(e.from).name)+(lang==='ar'?' ← ':' → ')+(e.ext?esc(e.extName)+(e.extRegion?' ('+esc(e.extRegion)+')':'')+' · '+t('tr_ext'):esc(FARMMAP.get(e.to).name)));
   if(e.imported)tags+=`<span class="chip info">${t('imported')}</span>`;
   if(e.user)tags+=`<span class="chip warn">${t('yourEntry')}</span>`;
@@ -546,6 +595,7 @@ function vCow(id){
   <div class="status-card"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="av ${s.k}">${ico('cow')}</span>${statusChip(s)}<span class="sub">${esc(statusDetail(s))}</span></div>
   <div><span class="eyebrow">${t('nextAction')}</span><div style="font-weight:500">${nextAction(c)}</div></div>
   ${s.k!=='reform'?`<a class="btn" href="#saisie-${c.id}">${IC.entry.replace('<svg','<svg width="20" height="20"')} ${t('addEvent')}</a>`:''}</div>
+  ${cowMilk(c)}
   <section><h2>${t('history')}</h2><div class="card timeline">${a.evs.slice().reverse().map(e=>evLine(e,c)).join('')}</div></section>
   <section id="export"><h2>${t('exp_title')}</h2>${s.k==='reform'&&s.why==='transfert'?`<div class="chip warn" style="align-self:flex-start;white-space:normal">${t('exp_after')}</div>`:''}<p class="note" style="margin:0">${t('exp_note')}</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="exp-json">${ico('logout')} ${t('exp_json')}</button><button class="btn ghost" type="button" id="exp-csv">${ico('copy')} ${t('exp_csv')}</button></div></section>`;
@@ -857,6 +907,7 @@ function vEntry(cowId){
   const tg=list=>`<div class="typegrid" role="radiogroup">${list.map(ty=>`<input type="radio" name="type" id="ty-${ty}" value="${ty}"${ty===entryState.type?' checked':''}><label for="ty-${ty}"><span class="eb t-${ty}">${ico(EICON[ty])}</span>${t('e_'+ty)}</label>`).join('')}</div>`;
   if(!types.includes(entryState.type))entryState.type=types[0];
   return `<div class="head"><h1>${t('entryTitle')}</h1><span class="note">${t(store.LIVE?'entryNoteLive':'entryNote')}</span></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn ghost" href="#controle-${entryState.farm}">${ico('flask')} ${t('ml_ctlBtn')}</a><a class="btn ghost" href="#livraison-${entryState.farm}">${ico('truck')} ${t('ml_delBtn')}</a></div>
   <form id="entry" novalidate>
     ${farms.length>1?`<div class="field"><label for="f-farm">${t('f_farm')}</label><select id="f-farm">${farms.map(f=>`<option value="${f.id}"${f.id===entryState.farm?' selected':''}>${esc(f.name)} · ${esc(f.breeder)}</option>`).join('')}</select></div>`:`<input type="hidden" id="f-farm" value="${farms[0].id}">`}
     <div class="field"><span class="lab">${t('f_type')}</span><span class="typegroup">${t('grp_repro')}</span>${tg(rep)}<span class="typegroup">${t('grp_mvt')}</span>${tg(mv)}</div>
@@ -957,6 +1008,224 @@ function bindEntry(){
 }
 let tt;function toast(m){const el=document.getElementById('toast');el.textContent=m;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,2600)}
 
+/* ---------- Production laitière (livraisons, contrôle laitier, lactations ICAR) ---------- */
+const fmtN=(v,d=0)=>v==null||!isFinite(v)?'—':(+v).toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const allMilk=()=>MILK.concat(USER_MILK);
+// Regroupe les saisies d'une vache au même jour : la pesée puis, plus tard, les résultats du laboratoire
+function mergeTests(list){const by=new Map();
+  for(const e of list){const o=by.get(e.date)||{date:e.date,ids:[]};for(const f of ['am','pm','kg','fat','prot','scc'])if(e[f]!=null&&e[f]!=='')o[f]=+e[f];o.ids.push(e.id);by.set(e.date,o)}
+  return [...by.values()].sort((a,b)=>a.date-b.date)}
+function lactsOf(c){
+  if(MCACHE.has(c.id))return MCACHE.get(c.id);
+  const a=A[c.id],out=[];
+  for(const cy of a.cycles){if(cy.calv==null)continue;
+    const dry=cy.other.find(o=>o.type==='tarissement'&&o.date>cy.calv);
+    let end=dry?dry.date:cy.end!=null?cy.end-1:null;
+    if(a.reform&&a.reform.date>=cy.calv&&(end==null||a.reform.date<end))end=a.reform.date;
+    const L=milk.lactation(cy.calv,end,mergeTests(cy.other.filter(o=>o.type==='controle')),TODAY);L.parity=cy.parity;out.push(L)}
+  MCACHE.set(c.id,out);return out}
+// Dernier jour de traite pris en compte : tarissement, ou aujourd'hui (une lactation sans tarissement saisi s'arrête à 400 j sans contrôle récent)
+function lactEnd(L){if(L.end!=null)return L.end;if(L.last&&TODAY-L.last.date<=60)return TODAY;return Math.min(TODAY,L.calv+400)}
+function inMilkNow(c){if(A[c.id].reform)return null;const Ls=lactsOf(c),L=Ls[Ls.length-1];return L&&L.end==null&&lactEnd(L)>=TODAY?L:null}
+function monthBounds(k){const d=new Date(TODAY*864e5);const a=Date.UTC(d.getUTCFullYear(),d.getUTCMonth()-k,1)/864e5,b=Date.UTC(d.getUTCFullYear(),d.getUTCMonth()-k+1,1)/864e5-1;return{a,b:Math.min(b,TODAY),m:new Date(a*864e5).getUTCMonth(),y:new Date(a*864e5).getUTCFullYear()}}
+const monthName=M=>MONTHS[lang][M.m]+' '+M.y;
+function monthStats(fids,k){const M=monthBounds(k),fs=new Set(fids);let est=0,cd=0;
+  for(const c of COWS){if(!fs.has(c.farm))continue;for(const L of lactsOf(c)){if(L.calv>M.b)continue;if(L.n)est+=L.between(M.a-L.calv,M.b-L.calv+1);const hi=Math.min(M.b,lactEnd(L)),lo=Math.max(M.a,L.calv);if(hi>=lo)cd+=hi-lo+1}}
+  const del=milk.deliveredBetween(allMilk().filter(d=>fs.has(d.farm)),M.a,M.b);
+  return{...M,k,del,est:est/milk.KG_PER_L,cd,perCow:cd?del/cd:null}}
+function lastSession(fids){
+  if(fids.length>1){const S=fids.map(f=>lastSession([f])).filter(Boolean);if(!S.length)return null;const rows=S.flatMap(x=>x.rows);
+    const avg=f=>{const v=rows.map(r=>r.x[f]).filter(v=>v!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};const sc=rows.filter(r=>r.x.scc!=null);
+    return{date:Math.max(...S.map(x=>x.date)),from:Math.min(...S.map(x=>x.date)),rows,n:rows.length,kg:avg('kg'),fat:avg('fat'),prot:avg('prot'),ecm:avg('ecm'),high:sc.length?sc.filter(r=>r.x.scc>milk.SCC_HIGH).length/sc.length*100:null,nScc:sc.length}}
+  const fs=new Set(fids);let last=null;const rows=[];
+  for(const c of COWS){if(!fs.has(c.farm)||A[c.id].reform)continue;for(const L of lactsOf(c))for(const x of L.tests)if(x.date<=TODAY&&(last==null||x.date>last))last=x.date}
+  if(last==null||TODAY-last>75)return null;
+  for(const c of COWS){if(!fs.has(c.farm)||A[c.id].reform)continue;for(const L of lactsOf(c)){const x=L.tests.filter(x=>x.date>=last-6&&x.date<=last).pop();if(x)rows.push({c,L,x})}}
+  const avg=f=>{const v=rows.map(r=>r.x[f]).filter(v=>v!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+  const sc=rows.filter(r=>r.x.scc!=null);
+  return{date:last,rows,n:rows.length,kg:avg('kg'),fat:avg('fat'),prot:avg('prot'),ecm:avg('ecm'),high:sc.length?sc.filter(r=>r.x.scc>milk.SCC_HIGH).length/sc.length*100:null,nScc:sc.length}}
+function herd305(fids){const fs=new Set(fids),L5=[];
+  for(const c of COWS){if(!fs.has(c.farm))continue;for(const L of lactsOf(c)){if(!L.m305||L.m305.kind!=='real')continue;const close=L.end!=null&&L.end<L.calv+305?L.end:L.calv+305;if(close>TODAY||TODAY-close>365)continue;L5.push(L)}}
+  const avg=f=>{const v=L5.map(L=>L.m305[f]).filter(v=>v!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+  return{n:L5.length,milk:avg('milk'),fatP:avg('fatP'),protP:avg('protP'),ecm:avg('ecm')}}
+function milkAlerts(fids){const fs=new Set(fids),G={scc2:[],keto:[],acid:[],noctl:[]};
+  for(const c of COWS){if(!fs.has(c.farm))continue;const L=inMilkNow(c);if(!L)continue;
+    const T=L.tests,x=T[T.length-1],y=T[T.length-2];
+    if(x&&y&&x.scc>milk.SCC_HIGH&&y.scc>milk.SCC_HIGH)G.scc2.push({c,txt:fmtN(y.scc)+' → '+fmtN(x.scc)+' ×1000'});
+    if(x&&x.fat&&x.prot&&TODAY-x.date<=45){const r=x.fat/x.prot;if(r>1.5&&x.dim<=100)G.keto.push({c,txt:t('ml_FP')+' '+nf(r,2)+' · '+x.dim+' '+t('u_j')});else if(r<1)G.acid.push({c,txt:t('ml_FP')+' '+nf(r,2)})}
+    const dim=TODAY-L.calv;if(dim>=20&&(!x||TODAY-x.date>45))G.noctl.push({c,txt:x?fmt(x.date):t('ml_dimL')+' : '+dim})}
+  return G}
+function milkChart(S){
+  const W=640,H=220,Lm=52,Rr=10,T=14,B=30,max=Math.max(1,...S.map(p=>Math.max(p.del,p.est)))*1.12;
+  const step=[100,200,500,1000,2000,5000,10000,20000,50000,100000,200000,500000].find(s=>max/s<=5)||1e6;
+  const bw=(W-Lm-Rr)/S.length,x=i=>Lm+i*bw+bw/2,y=v=>T+(1-v/max)*(H-T-B);
+  let g='';for(let v=0;v<=max;v+=step)g+=`<line x1="${Lm}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${Lm-6}" y="${y(v)+4}" text-anchor="end">${v>=1000?fmtN(v/1000)+' k':v}</text>`;
+  S.forEach((p,i)=>{if(p.del>0)g+=`<rect x="${(x(i)-bw*.32).toFixed(1)}" y="${y(p.del).toFixed(1)}" width="${(bw*.64).toFixed(1)}" height="${(y(0)-y(p.del)).toFixed(1)}" rx="3" fill="var(--accent)" opacity="${p.k===0?.4:.85}"><title>${monthName(p)} : ${fmtN(p.del)} ${t('ml_L')}</title></rect>`;
+    g+=`<text x="${x(i)}" y="${H-10}" text-anchor="middle">${MONTHS[lang][p.m]}</text>`});
+  const pe=S.map((p,i)=>({p,i})).filter(o=>o.p.est>0);
+  if(pe.length>1)g+=`<path d="${pe.map((o,j)=>(j?'L':'M')+x(o.i).toFixed(1)+' '+y(o.p.est).toFixed(1)).join(' ')}" fill="none" stroke="var(--c2)" stroke-width="2.2" stroke-dasharray="6 4"/>`+pe.map(o=>`<circle cx="${x(o.i)}" cy="${y(o.p.est)}" r="3" fill="var(--surface)" stroke="var(--c2)" stroke-width="2"><title>${monthName(o.p)} : ${fmtN(o.p.est)} ${t('ml_L')}</title></circle>`).join('');
+  return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('ml_chart')}">${g}</svg></div>
+  <div class="legend"><span><i style="background:var(--accent)"></i>${t('ml_lgDel')}</span><span><i style="background:var(--c2)"></i>${t('ml_lgEst')}</span></div>`}
+const sum4=items=>`<div class="summary four">${items.map(([ic,v,l,cls])=>`<div class="sum ${cls||'k-milk'}"><span class="ti">${ico(ic)}</span><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
+const sccChip=v=>v==null?'—':`<span class="chip ${v>milk.SCC_HIGH?'bad':'good'}">${fmtN(v)}</span>`;
+function milkHead(fids){const cur=monthStats(fids,0),prev=monthStats(fids,1);
+  const nl=COWS.filter(c=>fids.includes(c.farm)&&inMilkNow(c)).length;
+  return sum4([['milk',fmtN(cur.del)+' <small>'+t('ml_L')+'</small>',t('ml_cur',monthName(cur))+' · '+t('ml_curTo',fmt(TODAY))],['calendar',fmtN(prev.del)+' <small>'+t('ml_L')+'</small>',t('ml_cur',monthName(prev))],
+    ['trend',nf(prev.perCow,1),t('ml_perCow',monthName(prev))],['cow',nl,t('ml_inMilk')]])}
+function sessionBlock(fids,showFarm){const s=lastSession(fids);
+  if(!s)return `<section><h2>${t('ml_last')}</h2><div class="card"><div class="empty">${t('ml_noCtl')}</div></div></section>`;
+  const rows=s.rows.slice().sort((a,b)=>b.x.kg-a.x.kg);
+  return `<section><div class="sec-h"><h2>${t('ml_last')}</h2><span class="note">${s.from!=null&&s.from!==s.date?t('ml_period',fmt(s.from),fmt(s.date)):t('ml_lastOn',fmt(s.date))}</span></div>
+  ${sum4([['users',s.n,t('ml_nTested')],['milk',nf(s.kg,1),t('ml_avgKg')],['drop',nf(s.fat,2)+' / '+nf(s.prot,2),t('ml_tb')+' / '+t('ml_tp')+' %'],['alert',s.high==null?'—':nf(s.high,0)+' %',t('ml_sccHigh'),s.high>20?'k-bad':'k-milk']])}
+  ${showFarm?'':`<div class="tablewrap"><table><thead><tr><th>${t('ml_cow')}</th><th class="n">${t('ml_dim')}</th><th class="n">${t('ml_milk')}</th><th class="n">${t('ml_tb')}</th><th class="n">${t('ml_tp')}</th><th class="n">${t('ml_scc')}</th></tr></thead><tbody>
+  ${rows.map(({c,x})=>`<tr class="link" onclick="location.hash='vache-${c.id}'"><td><a class="num" href="#vache-${c.id}" style="font-weight:600">${esc(c.num)}</a>${x.method==='AT'?' <span class="chip warn">×2</span>':''}</td><td class="n">${x.dim}</td><td class="n"><b>${nf(x.kg,1)}</b></td><td class="n">${nf(x.fat,2)}</td><td class="n">${nf(x.prot,2)}</td><td class="n">${sccChip(x.scc)}</td></tr>`).join('')}</tbody></table></div>`}</section>`}
+function alertBlock(fids){const G=milkAlerts(fids),many=fids.length>1,IC2={scc2:'alert',keto:'flame',acid:'drop',noctl:'clock'},CL={scc2:'k-heat',keto:'k-diag',acid:'k-diag',noctl:'k-insem'};
+  return `<section><h2>${t('ml_alerts')}</h2><div class="groups">${Object.keys(G).map(k=>`<div class="groups-i"><div class="gh ${CL[k]}"><span class="ti">${ico(IC2[k])}</span>${t('al_'+k)} <span class="count">${G[k].length}</span></div><div class="card list" style="margin-top:8px">${G[k].length?G[k].slice(0,6).map(({c,txt})=>`<a class="li" href="#vache-${c.id}"><span class="av ${A[c.id].status.k}">${ico('cow')}</span><div class="li-main"><span class="li-t num">${esc(c.num)}</span><span class="li-s">${many?esc(FARMMAP.get(c.farm).name)+' · ':''}${esc(txt)}</span></div>${CHEV}</a>`).join('')+(G[k].length>6?`<div class="empty">${t('m_more',G[k].length-6)}</div>`:''):`<div class="empty">${t('nothing')}</div>`}</div></div>`).join('')}</div></section>`}
+function herdBlock(fids){const H=herd305(fids);
+  return `<div class="sec-h"><h3 style="margin:0">${t('ml_herd305')}</h3></div>${sum4([['milk',fmtN(H.milk)+' <small>'+t('ml_kgU')+'</small>',t('ml_305')+' · '+t('ml_milk')],['drop',nf(H.fatP,2)+' %',t('ml_fat')],['drop',nf(H.protP,2)+' %',t('ml_prot')],['trend',fmtN(H.ecm)+' <small>'+t('ml_kgU')+'</small>','ECM 305 j']])}<span class="note">${t('ml_herd305n',H.n)}</span>`}
+function vMilk(fid){
+  const farms=visFarms();if(!fid&&farms.length===1)fid=farms[0].id;
+  if(fid)return vMilkFarm(fid);
+  const fids=farms.map(f=>f.id),S=[];for(let k=11;k>=0;k--)S.push(monthStats(fids,k));
+  const rows=farms.map(f=>{const p=monthStats([f.id],1),s=lastSession([f.id]),H=herd305([f.id]);return{f,p,s,H}}).sort((a,b)=>(b.p.perCow??-1)-(a.p.perCow??-1));
+  const prevName=monthName(monthBounds(1));
+  return `<div class="head"><span class="eyebrow">${role.type==='tech'?esc(TECHMAP.get(role.id).name):t('inv_all')}</span><h1>${t('ml_title')}</h1><span class="sub">${farms.length} ${t('nav_farms').toLowerCase()}</span></div>
+  ${milkHead(fids)}
+  <section><h2>${t('ml_chart')}</h2>${milkChart(S)}<span class="note">${t('ml_gapNote')}</span></section>
+  <section><h2>${t('ml_lacts')}</h2>${herdBlock(fids)}</section>
+  ${sessionBlock(fids,true)}
+  <section><h2>${t('inv_byfarm')}</h2><div class="tablewrap"><table><thead><tr><th>${t('f_farm')}</th><th class="n">${t('ml_delOf',MONTHS[lang][monthBounds(1).m])}</th><th class="n">${t('ml_vl')}</th><th class="n">${t('ml_avg305')}</th><th class="n">${t('ml_scc')} &gt; 200</th></tr></thead><tbody>
+  ${rows.map(({f,p,s,H})=>`<tr class="link" onclick="location.hash='lait-${f.id}'"><td><a href="#lait-${f.id}" style="font-weight:600">${esc(f.name)}</a><div class="note">${esc(f.breeder)}</div></td><td class="n">${fmtN(p.del)}</td><td class="n"><b>${nf(p.perCow,1)}</b></td><td class="n">${fmtN(H.milk)}</td><td class="n">${s&&s.high!=null?`<span class="chip ${s.high>20?'bad':s.high>10?'warn':'good'}">${nf(s.high,0)} %</span>`:'—'}</td></tr>`).join('')}</tbody></table></div><span class="note">${t('ml_vl')} : ${t('ml_perCow',prevName)}</span></section>
+  ${alertBlock(fids)}
+  <p class="note">${t('ml_methods')}</p>`;
+}
+function vMilkFarm(id){
+  const f=FARMMAP.get(id),S=[];for(let k=11;k>=0;k--)S.push(monthStats([id],k));
+  const cur=COWS.filter(c=>c.farm===id).map(c=>({c,L:inMilkNow(c)})).filter(x=>x.L).sort((a,b)=>((b.L.m305&&b.L.m305.milk)||0)-((a.L.m305&&a.L.m305.milk)||0));
+  const dels=allMilk().filter(d=>d.farm===id).sort((a,b)=>b.to-a.to||b.from-a.from).slice(0,8);
+  const back=role.type==='farm'?'':`<a class="back" href="#elevage-${id}">${lang==='ar'?'→':'←'} ${esc(f.name)}</a>`;
+  return `${back}<div class="head"><span class="eyebrow">${esc(f.name)} · ${esc(f.breeder)}</span><h1>${t('ml_title')}</h1></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#controle-${id}">${ico('flask')} ${t('ml_ctlBtn')}</a><a class="btn ghost" href="#livraison-${id}">${ico('truck')} ${t('ml_delBtn')}</a></div>
+  ${milkHead([id])}
+  <section><h2>${t('ml_chart')}</h2>${milkChart(S)}<span class="note">${t('ml_gapNote')}</span></section>
+  ${sessionBlock([id])}
+  <section><h2>${t('ml_lacts')}</h2>${herdBlock([id])}
+  <div class="sec-h"><h3 style="margin:0">${t('ml_cur305')} <span class="count">${cur.length}</span></h3><button class="btn ghost" type="button" id="ml-csv">${ico('copy')} ${t('ml_csv')}</button></div>
+  <div class="tablewrap"><table><thead><tr><th>${t('ml_cow')}</th><th class="n">${t('ml_rank')}</th><th class="n">${t('ml_dim')}</th><th class="n">${t('ml_cum')}</th><th class="n">${t('ml_305')}</th><th class="n">${t('ml_peak')}</th></tr></thead><tbody>
+  ${cur.map(({c,L})=>`<tr class="link" onclick="location.hash='vache-${c.id}'"><td><a class="num" href="#vache-${c.id}" style="font-weight:600">${esc(c.num)}</a></td><td class="n">${L.parity}</td><td class="n">${L.dimNow}</td><td class="n">${L.total?fmtN(L.total.milk):'—'}</td><td class="n">${L.m305?`<b>${fmtN(L.m305.milk)}</b>${L.m305.kind==='proj'?`<div class="note">${t('ml_proj')}</div>`:''}`:'—'}</td><td class="n">${L.peak?nf(L.peak.kg,1):'—'}</td></tr>`).join('')}</tbody></table></div></section>
+  ${alertBlock([id])}
+  <section><div class="sec-h"><h2>${t('ml_dels')}</h2><a class="back" href="#livraison-${id}">${t('ml_delBtn')} ${CHEV}</a></div><div class="card list">${dels.length?dels.map(d=>`<div class="li"><span class="eb t-controle">${ico('truck')}</span><div class="li-main"><span class="li-t">${fmtN(d.litres)} ${t('ml_L')}</span><span class="li-s">${d.from===d.to?fmt(d.from):t('ml_period',fmt(d.from),fmt(d.to))}${d.note?' · '+esc(d.note):''}</span></div></div>`).join(''):`<div class="empty">${t('ml_noDel')}</div>`}</div></section>
+  <p class="note">${t('ml_methods')}</p>`;
+}
+function bindMilk(id){const b=document.getElementById('ml-csv');if(!b)return;b.onclick=()=>{
+  const L=[['boucle','race','lactation','velage','tarissement','jours_lactation','controles','lait_cumul_kg','lait_305j_kg','type_305j','mg_305j_kg','mp_305j_kg','tb_pct','tp_pct','ecm_305j_kg','pic_kg','jour_pic'].join(';')];
+  for(const c of COWS){if(c.farm!==id)continue;for(const x of lactsOf(c)){const m=x.m305||{};L.push([c.num,c.breed,x.parity,ymd(x.calv),x.end!=null?ymd(x.end):'',x.dimNow,x.n,x.total?x.total.milk.toFixed(0):'',m.milk!=null?m.milk.toFixed(0):'',m.kind||'',m.fat!=null?m.fat.toFixed(1):'',m.prot!=null?m.prot.toFixed(1):'',m.fatP!=null?m.fatP.toFixed(2):'',m.protP!=null?m.protP.toFixed(2):'',m.ecm!=null?m.ecm.toFixed(0):'',x.peak?x.peak.kg.toFixed(1):'',x.peak?x.peak.dim:''].join(';'))}}
+  offerFile('lactations-'+FARMMAP.get(id).name.replace(/[^\w-]+/g,'_')+'-'+ymd(TODAY)+'.csv','﻿'+L.join('\r\n'))}}
+
+/* ----- Saisie du contrôle laitier (tout le troupeau en une fois) ----- */
+let ctlState={date:null,mode:'2'};
+function vControl(id){
+  const f=FARMMAP.get(id),list=COWS.filter(c=>c.farm===id&&!A[c.id].reform).map(c=>({c,L:inMilkNow(c)})).filter(x=>x.L).sort((a,b)=>a.c.num.localeCompare(b.c.num));
+  if(ctlState.date==null||ctlState.date>TODAY)ctlState.date=TODAY;
+  const two=ctlState.mode==='2';
+  return `<a class="back" href="#lait-${id}">${lang==='ar'?'→':'←'} ${t('ml_title')}</a>
+  <div class="head"><span class="eyebrow">${esc(f.name)}</span><h1>${t('ml_ctlTitle')}</h1><span class="note">${t('ml_ctlNote')}</span></div>
+  <form id="ctl" novalidate>
+    <div class="field"><label for="c-date">${t('f_date')}</label><input type="date" id="c-date" value="${ymd(ctlState.date)}" max="${ymd(TODAY)}"></div>
+    <div class="field"><span class="lab">${t('ml_mode')}</span>${seg('cmode',[['2',t('ml_m2')],['1',t('ml_m1')]],ctlState.mode)}</div>
+    <div class="importbox"><span class="ti">${ico('flask')}</span><div style="display:flex;flex-direction:column;gap:8px;min-width:0"><b>${t('ml_lab')}</b><label class="btn ghost" for="c-lab">${t('ml_labBtn')}</label><input type="file" id="c-lab" class="vh" accept=".csv,.txt,text/csv"><span class="note">${t('ml_labNote')}</span></div></div>
+    ${list.length?`<div class="ctl-list">${list.map(({c,L})=>{const lt=L.tests[L.tests.length-1];return `<div class="ctlrow card" data-cow="${c.id}"><div class="ctl-h"><b class="num">${esc(c.num)}</b><span class="note">${t('ml_dim')} ${TODAY-L.calv}${lt?' · '+t('ml_lastKg',nf(lt.kg,1)):''}</span></div>
+      <div class="ctl-g">${two?`<label>${t('ml_am')}<input name="am" inputmode="decimal" autocomplete="off"></label><label>${t('ml_pm')}<input name="pm" inputmode="decimal" autocomplete="off"></label>`:`<label>${t('ml_kg')}<input name="kg" inputmode="decimal" autocomplete="off"></label>`}
+      <label>${t('ml_fatF')}<input name="fat" inputmode="decimal" autocomplete="off"></label><label>${t('ml_protF')}<input name="prot" inputmode="decimal" autocomplete="off"></label><label>${t('ml_sccF')}<input name="scc" inputmode="numeric" autocomplete="off"></label></div></div>`}).join('')}</div>`:`<p class="note">${t('ml_noLact')}</p>`}
+    <div id="c-err" class="err" hidden></div>
+    ${list.length?`<button class="btn" type="submit">${t('ml_save')}</button>`:''}
+  </form>`;
+}
+const LIM={am:[0,60],pm:[0,60],kg:[0,90],fat:[1.5,9],prot:[1.5,6],scc:[1,30000]};
+const pnum=s=>{s=String(s||'').trim().replace(',','.');return s===''?null:+s};
+function bindControl(id){
+  const form=document.getElementById('ctl'),err=document.getElementById('c-err'),di=document.getElementById('c-date');
+  const fill=()=>{const d=dn(di.value);form.querySelectorAll('.ctlrow').forEach(r=>{const c=COWMAP.get(+r.dataset.cow);let ex=null;for(const L of lactsOf(c))for(const x of L.tests)if(x.date===d)ex=x;
+    r.querySelectorAll('input').forEach(i=>{const v=ex?ex[i.name]:null;i.value=v==null?'':String(v).replace('.',',');i.dataset.orig=i.value})})};
+  fill();
+  di.onchange=()=>{if(di.value)ctlState.date=Math.min(dn(di.value),TODAY);fill()};
+  form.querySelectorAll('input[name=cmode]').forEach(r=>r.onchange=()=>{ctlState.mode=r.value;route()});
+  document.getElementById('c-lab').onchange=ev=>{const file=ev.target.files&&ev.target.files[0];if(!file)return;file.text().then(txt=>{
+    const lines=txt.replace(/^﻿/,'').split(/\r?\n/).filter(l=>l.trim());if(!lines.length)throw 0;
+    const sep=(lines[0].match(/;/g)||[]).length>=(lines[0].match(/,/g)||[]).length?';':lines[0].includes('\t')?'\t':',';
+    const H=lines[0].split(sep).map(h=>h.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''));
+    const col=re=>H.findIndex(h=>re.test(h));
+    const ci={num:col(/boucle|numero|num|animal|tag|identif/),fat:col(/^tb|mg|grasse|fat|butyr/),prot:col(/^tp|mp|prot/),scc:col(/cell|ccs|scc|ccis/),kg:col(/^lait|^kg|milk|quantit/)};
+    if(ci.num<0){err.textContent=t('ml_labBad');err.hidden=false;return}
+    const norm=s=>String(s).toUpperCase().replace(/[^0-9A-Z]/g,''),rows=new Map();form.querySelectorAll('.ctlrow').forEach(r=>rows.set(norm(COWMAP.get(+r.dataset.cow).num),r));
+    let n=0,u=0;for(const l of lines.slice(1)){const v=l.split(sep);const r=rows.get(norm(v[ci.num]||''))||[...rows.entries()].find(([k])=>k.endsWith(norm(v[ci.num]||'#')))?.[1];
+      if(!r){u++;continue}n++;for(const k of ['fat','prot','scc','kg']){if(ci[k]<0)continue;const raw=(v[ci[k]]||'').trim();if(!raw)continue;const inp=r.querySelector(`input[name=${k==='kg'&&ctlState.mode==='2'?'__':k}]`);if(inp)inp.value=raw.replace('.',',')}}
+    err.hidden=true;toast(t('ml_labDone',n,u));ev.target.value=''}).catch(()=>{err.textContent=t('ml_labBad');err.hidden=false;ev.target.value=''})};
+  form.onsubmit=ev=>{ev.preventDefault();err.hidden=true;
+    if(!di.value||dn(di.value)>TODAY){err.textContent=t('errDate');err.hidden=false;return}
+    const d=dn(di.value),out=[];
+    for(const r of form.querySelectorAll('.ctlrow')){const c=COWMAP.get(+r.dataset.cow),e={};let changed=false;
+      for(const i of r.querySelectorAll('input')){if(i.value.trim()===(i.dataset.orig||''))continue;const v=pnum(i.value);if(v==null)continue;const lim=LIM[i.name];
+        if(isNaN(v)||v<lim[0]||v>lim[1]){err.textContent=t('ml_errV',c.num,i.value);err.hidden=false;i.focus();return}e[i.name]=v;changed=true}
+      if(changed)out.push({c,e})}
+    if(!out.length){err.textContent=t('ml_none');err.hidden=false;return}
+    for(const {c,e} of out){const ev2={id:store.LIVE?newId():'u'+Date.now()+'-'+c.id,user:true,cow:c.id,type:'controle',date:d,...e};
+      if(store.LIVE){delete ev2.user;BASE_EVENTS.push(ev2);store.addEvent(ev2,c.farm).then(afterSync)}else USER.push(ev2)}
+    saveUser();analyze();toast(t('ml_savedN',out.length));location.hash='lait-'+id};
+}
+
+/* ----- Saisie d'une livraison ----- */
+let delMode='day';
+function vDeliv(id){const f=FARMMAP.get(id),dels=allMilk().filter(d=>d.farm===id).sort((a,b)=>b.to-a.to||b.from-a.from).slice(0,15);
+  const M=monthBounds(1);
+  return `<a class="back" href="#lait-${id}">${lang==='ar'?'→':'←'} ${t('ml_title')}</a>
+  <div class="head"><span class="eyebrow">${esc(f.name)}</span><h1>${t('ml_delTitle')}</h1><span class="note">${t('ml_delNote')}</span></div>
+  <form id="dlv" novalidate>
+    <div class="field"><span class="lab">${t('f_type')}</span>${seg('dmode',[['day',t('ml_dDay')],['per',t('ml_dPer')]],delMode)}</div>
+    ${delMode==='day'?`<div class="field"><label for="d-from">${t('f_date')}</label><input type="date" id="d-from" value="${ymd(TODAY)}" max="${ymd(TODAY)}"></div>`:
+    `<div class="field"><label for="d-from">${t('ml_from')}</label><input type="date" id="d-from" value="${ymd(M.a)}" max="${ymd(TODAY)}"></div><div class="field"><label for="d-to">${t('ml_to')}</label><input type="date" id="d-to" value="${ymd(M.b)}" max="${ymd(TODAY)}"></div>`}
+    <div class="field"><label for="d-l">${t('ml_litres')}</label><input type="text" id="d-l" inputmode="decimal" autocomplete="off"></div>
+    <div class="field"><label for="d-note">${t('ml_note')}</label><input type="text" id="d-note" autocomplete="off"></div>
+    <div id="d-err" class="err" hidden></div><button class="btn" type="submit">${t('save')}</button></form>
+  <section><h2>${t('ml_dels')}</h2><div class="card list">${dels.length?dels.map(d=>`<div class="li"><span class="eb t-controle">${ico('truck')}</span><div class="li-main"><span class="li-t">${fmtN(d.litres)} ${t('ml_L')}</span><span class="li-s">${d.from===d.to?fmt(d.from):t('ml_period',fmt(d.from),fmt(d.to))}${d.note?' · '+esc(d.note):''}</span></div></div>`).join(''):`<div class="empty">${t('ml_noDel')}</div>`}</div></section>`}
+function bindDeliv(id){const form=document.getElementById('dlv'),err=document.getElementById('d-err');
+  form.querySelectorAll('input[name=dmode]').forEach(r=>r.onchange=()=>{delMode=r.value;route()});
+  form.onsubmit=ev=>{ev.preventDefault();const fv=document.getElementById('d-from').value,tv=delMode==='day'?fv:document.getElementById('d-to').value;
+    const from=fv?dn(fv):null,to=tv?dn(tv):null,l=pnum(document.getElementById('d-l').value),note=document.getElementById('d-note').value.trim();
+    const bad=m=>{err.textContent=t(m);err.hidden=false};
+    if(from==null||to==null||to<from||to>TODAY)return bad(to!=null&&to>TODAY?'errDate':'ml_errP');
+    if(l==null||isNaN(l)||l<=0||l>200000)return bad('ml_errL');
+    if(allMilk().some(d=>d.farm===id&&d.from<=to&&d.to>=from&&(delMode==='per'||d.from!==d.to)))return bad('ml_errOv');
+    const row={id:store.LIVE?newId():'um'+Date.now(),farm:id,from,to,litres:l,note:note||null};
+    if(store.LIVE){MILK.push(row);store.addMilk(row).then(afterSync)}else{USER_MILK.push(row);saveUserMilk()}
+    toast(t('ml_delSaved',fmtN(l,l%1?1:0)));location.hash='lait-'+id}}
+
+/* ----- Fiche vache : production ----- */
+function cowMilk(c){const Ls=lactsOf(c);if(!Ls.length)return'';
+  const L=Ls[Ls.length-1],prev=Ls.slice(0,-1).reverse();
+  const flags=(L.m305&&L.m305.kind==='proj'&&L.n<6?`<div class="note">${t('ml_projFew',L.n)}</div>`:'')+L.flags.map(f=>`<div class="chip warn" style="white-space:normal;align-self:flex-start">${t('ml_flag_'+f)}</div>`).join('');
+  const m=L.m305;
+  const stats=L.n?sum4([['milk',L.last?nf(L.last.kg,1)+' <small>'+t('ml_kgd')+'</small>':'—',t('ml_lastOn',fmt(L.last.date))],['layers',fmtN(L.total.milk)+' <small>'+t('ml_kgU')+'</small>',t('ml_cum')+' · '+L.total.days+' '+t('u_j')],
+    ['target',m?fmtN(m.milk)+' <small>'+t('ml_kgU')+'</small>':'—',t('ml_305')+(m?' · '+t(m.kind==='proj'?'ml_proj':'ml_real'):'')],['trend',nf(L.peak.kg,1)+' <small>'+t('ml_kgd')+'</small>',t('ml_peak')+' · '+t('ml_dim')+' '+L.peak.dim]]):'';
+  return `<section id="lait"><div class="sec-h"><h2>${t('ml_title')}</h2><a class="back" href="#controle-${c.farm}">${t('ml_ctlBtn')} ${CHEV}</a></div>
+  <div><h3 style="margin:0">${L.end==null?t('ml_lastLact'):t('ml_lactN',L.parity)}</h3><span class="note">${t('ml_lactN',L.parity)} · ${t('ml_calvOn',fmt(L.calv))}${L.end!=null?' · '+t('ml_dried',fmt(L.end)):''}</span></div>
+  ${L.n?stats+(m&&m.fatP!=null?`<div class="note">${t('ml_tb')} ${nf(m.fatP,2)} % · ${t('ml_tp')} ${nf(m.protP,2)} % · ECM ${fmtN(m.ecm)} ${t('ml_kgU')}</div>`:'')+flags+lactCurve(L)+testsTable(L):`<div class="card"><div class="empty">${t('ml_noData')}</div></div>`}
+  ${prev.length?`<h3 style="margin:6px 0 0">${t('ml_prevLacts')}</h3><div class="card list">${prev.map(x=>`<div class="li"><span class="eb t-controle">${ico('milk')}</span><div class="li-main"><span class="li-t">${t('ml_lactN',x.parity)} · ${x.m305?fmtN(x.m305.milk)+' '+t('ml_kgU')+' / '+t('ml_305'):'—'}</span><span class="li-s">${t('ml_calvOn',fmt(x.calv))}${x.m305&&x.m305.fatP!=null?' · '+t('ml_tb')+' '+nf(x.m305.fatP,2)+' · '+t('ml_tp')+' '+nf(x.m305.protP,2):''}${x.n?' · '+x.n+' '+t('ml_tests').toLowerCase():''}</span></div></div>`).join('')}</div>`:''}
+  </section>`}
+function lactCurve(L){const W=640,H=200,Lm=36,Rr=10,T=12,B=28,X=Math.max(305,L.dimNow,L.last?L.last.dim:0),Y=Math.max(10,...L.tests.map(x=>x.kg))*1.15;
+  const x=d=>Lm+d/X*(W-Lm-Rr),y=v=>T+(1-v/Y)*(H-T-B);let g='';
+  for(let v=0;v<=Y;v+=10)g+=`<line x1="${Lm}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${Lm-5}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  for(let d=0;d<=X;d+=50)g+=`<text x="${x(d)}" y="${H-9}" text-anchor="middle">${d}</text>`;
+  g+=`<line x1="${x(305)}" x2="${x(305)}" y1="${T}" y2="${y(0)}" stroke="var(--muted)" stroke-dasharray="3 4"/><text x="${x(305)-4}" y="${T+10}" text-anchor="end">305 j</text>`;
+  if(L.projFn){const cv=L.projFn;let d='';for(let s=5;s<=Math.min(X,L.end!=null?L.end-L.calv:305);s+=5)d+=(d?'L':'M')+x(s).toFixed(1)+' '+y(Math.min(Y,cv(s))).toFixed(1);g+=`<path d="${d}" fill="none" stroke="var(--c2)" stroke-width="2" stroke-dasharray="6 4"/>`}
+  g+=`<path d="${L.tests.map((p,i)=>(i?'L':'M')+x(p.dim).toFixed(1)+' '+y(p.kg).toFixed(1)).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2.2"/>`+L.tests.map(p=>`<circle cx="${x(p.dim)}" cy="${y(p.kg)}" r="3.5" fill="var(--surface)" stroke="var(--accent)" stroke-width="2"><title>${fmt(p.date)} · ${nf(p.kg,1)} kg</title></circle>`).join('');
+  return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('ml_curve')}">${g}</svg></div><div class="legend"><span><i style="background:var(--accent)"></i>${t('ml_lgTests')}</span>${L.curve?`<span><i style="background:var(--c2)"></i>${t('ml_lgFit')}</span>`:''}<span>${t('ml_dimL')}</span></div>`}
+function testsTable(L){return `<div class="card cats"><details class="cat"><summary><span class="ti">${ico('flask')}</span><div class="li-main"><span class="li-t">${t('ml_tests')}</span></div><div class="cat-n"><b class="num">${L.n}</b></div></summary>
+  <div class="tablewrap" style="border:0;box-shadow:none"><table><thead><tr><th>${t('f_date')}</th><th class="n">${t('ml_dim')}</th><th class="n">${t('ml_milk')}</th><th class="n">${t('ml_tb')}</th><th class="n">${t('ml_tp')}</th><th class="n">${t('ml_scc')}</th></tr></thead><tbody>
+  ${L.tests.slice().reverse().map(x=>`<tr><td class="num">${fmt(x.date)}</td><td class="n">${x.dim}</td><td class="n"><b>${nf(x.kg,1)}</b>${x.method==='AT'?' ×2':''}</td><td class="n">${nf(x.fat,2)}</td><td class="n">${nf(x.prot,2)}</td><td class="n">${sccChip(x.scc)}</td></tr>`).join('')}</tbody></table></div></details></div>`}
+function milkCard(fids,link){const prev=monthStats(fids,1),H=herd305(fids),s=lastSession(fids);
+  return `<a class="milkcard card" href="#${link}"><span class="ti">${ico('milk')}</span><div class="li-main"><span class="li-t">${t('ml_title')}</span><span class="li-s">${t('ml_cur',monthName(prev))} : <b>${fmtN(prev.del)} ${t('ml_L')}</b> · ${nf(prev.perCow,1)} ${t('ml_vl')} · ${t('ml_avg305')} ${fmtN(H.milk)} ${t('ml_kgU')}${s&&s.high!=null?' · '+t('ml_scc')+' > 200 : '+nf(s.high,0)+' %':''}</span></div>${CHEV}</a>`}
+
 /* ---------- En-tête ---------- */
 function renderHeader(){
   document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
@@ -993,7 +1262,7 @@ function renderLogin(msg){
     <button class="btn" type="submit">${ico('key')} ${t('login_btn')}</button></form></div>`;
   document.getElementById('login').onsubmit=async ev=>{ev.preventDefault();const err=document.getElementById('l-err'),b=ev.target.querySelector('button');
     if(!navigator.onLine){err.textContent=t('login_net');err.hidden=false;return}
-    b.disabled=true;try{await store.signIn(document.getElementById('l-id').value,document.getElementById('l-pw').value);await boot()}
+    b.disabled=true;err.hidden=true;try{await store.signIn(document.getElementById('l-id').value,document.getElementById('l-pw').value);await boot()}
     catch(x){b.disabled=false;err.textContent=t('login_err');err.hidden=false}};
 }
 function renderMsg(msg,retry){READY=false;shell(false);renderHeader();
