@@ -1,5 +1,5 @@
 -- Test des règles d'accès sur un PostgreSQL local (voir supabase/tests/README.md)
--- Lancer après supabase/tests/stub_auth.sql et supabase/migrations/0001_init.sql, 0002_lait.sql, 0003_techniciens.sql
+-- Lancer après supabase/tests/stub_auth.sql et supabase/migrations/0001_init.sql, 0002_lait.sql, 0003_techniciens.sql, 0004_nutrition.sql
 \set ON_ERROR_STOP 0
 insert into auth.users values ('00000000-0000-0000-0000-00000000000a'),('00000000-0000-0000-0000-0000000000b1'),('00000000-0000-0000-0000-0000000000b2'),('00000000-0000-0000-0000-0000000000c1');
 insert into technicians(name) values ('T1'),('T2');
@@ -66,4 +66,34 @@ select retire_technician(2,1);
 set test.uid='00000000-0000-0000-0000-0000000000b2'; select count(*) from farms; select count(*) from animals;
 \echo '--- T1 voit F1,F2,F3'
 set test.uid='00000000-0000-0000-0000-0000000000b1'; select string_agg(name,',' order by name) from farms;
+reset role;
+-- ---------- Nutritionniste (après supabase/migrations/0004_nutrition.sql) ----------
+insert into auth.users values ('00000000-0000-0000-0000-0000000000d1');
+insert into advisors(name,kind) values ('N1','conseil');
+insert into profiles(user_id,role,advisor_id) values ('00000000-0000-0000-0000-0000000000d1','nutri',1);
+set role authenticated;
+\echo '--- N1 sans autorisation voit (attendu 0 élevage, 0 livraison)'
+set test.uid='00000000-0000-0000-0000-0000000000d1'; select count(*) from farms; select count(*) from milk_deliveries;
+\echo '--- N1 demande F1 (attendu 1), l''éleveur F1 accepte : N1 voit toujours 0 (il manque le centre)'
+select nutri_request(1);
+set test.uid='00000000-0000-0000-0000-0000000000c1'; select nutri_decide(1,true);
+set test.uid='00000000-0000-0000-0000-0000000000d1'; select count(*) from farms;
+\echo '--- N1 tente de s''accorder l''accès (attendu ERREUR)'
+select nutri_decide(1,true);
+\echo '--- Le centre accepte : N1 voit F1 (attendu F1), ses livraisons (attendu 1), aucune IA (attendu 0), les contrôles (attendu 1)'
+set test.uid='00000000-0000-0000-0000-00000000000a'; select nutri_decide(1,true);
+set test.uid='00000000-0000-0000-0000-0000000000d1'; select string_agg(name,',') from farms; select count(*) from milk_deliveries;
+select count(*) from events where type='ia'; select count(*) from events where type='controle';
+\echo '--- Eleveur F1 saisit un aliment (attendu OK) ; N1 le voit (attendu 1)'
+set test.uid='00000000-0000-0000-0000-0000000000c1'; insert into feed_stock(farm_id,name,qty_kg,dm_pct) values (1,'Foin de luzerne',2000,85);
+set test.uid='00000000-0000-0000-0000-0000000000d1'; select count(*) from feed_stock;
+\echo '--- N1 rationne F1 (attendu OK), F2 (attendu ERREUR)'
+insert into rations(farm_id,advisor_id,category,items) values (1,1,'lact1','[{"feed":"Foin de luzerne","kg":8}]');
+insert into rations(farm_id,advisor_id,category,items) values (2,1,'lact1','[]');
+\echo '--- Eleveur F1 voit la ration (attendu 1), T2 ne la voit pas (attendu 0)'
+set test.uid='00000000-0000-0000-0000-0000000000c1'; select count(*) from rations;
+set test.uid='00000000-0000-0000-0000-0000000000b2'; select count(*) from rations;
+\echo '--- Eleveur F1 retire l''accès : N1 ne voit plus rien (attendu 0, 0)'
+set test.uid='00000000-0000-0000-0000-0000000000c1'; select nutri_decide(1,false);
+set test.uid='00000000-0000-0000-0000-0000000000d1'; select count(*) from farms; select count(*) from rations;
 reset role;

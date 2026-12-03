@@ -365,3 +365,18 @@ nav.tabs{background:color-mix(in srgb,var(--surface) 88%,transparent);-webkit-ba
   .rp-t thead{display:table-header-group}.rp-t tr{break-inside:avoid}
   .report i{-webkit-print-color-adjust:exact;print-color-adjust:exact}.rp-t th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+/* Nutrition */
+.nu-card{padding:14px;display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.nu-t{width:100%;border-collapse:collapse;font-size:14px}
+.nu-t th,.nu-t td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:start}
+.nu-t .n{text-align:end;font-variant-numeric:tabular-nums}
+.nu-bal{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.nu-bal>div{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.nu-bal>div>span:first-child{font-size:12px;color:var(--muted)}
+.nu-bal .chip{align-self:flex-start}
+.nu-items{display:flex;flex-direction:column;gap:8px}
+.nu-row{display:grid;grid-template-columns:1fr 80px auto 44px;gap:6px;align-items:center}
+.nu-row select,.nu-row input{min-width:0;width:100%}
+.nu-x{padding:0;min-height:44px;width:44px;justify-content:center}
+.nu-row input{padding:10px 9px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:1rem;text-align:end}
+.nu-row input:focus{outline:2px solid var(--accent);outline-offset:1px}

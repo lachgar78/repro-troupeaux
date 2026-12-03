@@ -1,6 +1,6 @@
 // Test de bout en bout du mode réel : base PostgreSQL locale + faux Supabase + navigateur (Playwright).
 // Prérequis : PostgreSQL local, psql, Playwright. Variables : PGARGS (ex. "-h /var/lib/postgresql/rt -p 5499 -U postgres -d e2e")
-// La base doit contenir supabase/tests/stub_auth.sql, supabase/migrations/0001_init.sql, 0002_lait.sql, 0003_techniciens.sql et les données de démonstration.
+// La base doit contenir supabase/tests/stub_auth.sql, supabase/migrations/0001_init.sql, 0002_lait.sql, 0003_techniciens.sql, 0004_nutrition.sql et les données de démonstration.
 // Lancer : npm run build (avec VITE_SUPABASE_URL=http://127.0.0.1:5480 VITE_SUPABASE_ANON_KEY=test) puis node tests/e2e-live.mjs
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -125,6 +125,43 @@ await shot('farm-lait');
 await p.reload(); await p.waitForTimeout(1500);
 ok(!(await p.isVisible('#login')), 'session gardée après rechargement');
 ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 390, 'pas de défilement horizontal');
+// ---------- Nutrition : demande du nutritionniste, double accord, stock, ration ----------
+const NUTRI = ['0677777777', '00000000-0000-0000-0000-0000000000c1'];
+su(`insert into advisors (id,name,company,kind) overriding system value values (1,'Samira Haddou','Nutri Conseil Maroc','conseil') on conflict do nothing; select 1`);
+USERS[NUTRI[0] + '@tel.repro-troupeaux.local'] = { id: NUTRI[1], password: 'test1234' };
+su(`insert into auth.users values ('${NUTRI[1]}') on conflict do nothing; insert into profiles(user_id,role,advisor_id,display_name) values ('${NUTRI[1]}','nutri',1,'nutri') on conflict do nothing; select 1`);
+await logout(); await login(NUTRI[0]);
+ok((await p.evaluate(() => location.hash)) === '#nutri', 'nutritionniste : accueil « Mes élevages »');
+ok(await p.locator('a.li[href^="#alimentation-"]').count() === 0, 'nutritionniste : aucun élevage avant autorisation');
+await H('nutrition'); await p.selectOption('#nu-farm', '5'); await p.click('#nu-req'); await p.waitForTimeout(1500);
+ok(one(`select count(*) from nutrition_grants where advisor_id=1 and farm_id=5 and status='open' and not centre_ok and not farm_ok`) === 1, 'nutritionniste : demande d’accès enregistrée');
+await logout(); await login(acc.farm[0]); await H('elevage-5');
+ok(await p.locator('a.milkcard[href="#nutrition"]').count() === 1, 'éleveur : bandeau de demande à valider');
+await H('nutrition'); await p.click('[data-ng=ok]'); await p.waitForTimeout(1500);
+ok(one(`select farm_ok and not centre_ok from nutrition_grants where advisor_id=1 and farm_id=5 and status='open'`) === true, 'éleveur : accord enregistré, centre encore en attente');
+ok(one(`select count(*) from rations`) === 0 && sql(NUTRI[1], `select coalesce(json_agg(1),'[]') from animals`).data.length === 0, 'nutritionniste : toujours aucun animal visible avec un seul accord');
+await H('alimentation-5'); await p.click('a[data-feed=""]'); await p.waitForTimeout(300);
+await p.selectOption('#fd-lib', '0'); await p.fill('#fd-qty', '12 000'.replace(' ', '')); await p.fill('#fd-price', '0,45'); await p.click('#fd button[type=submit]'); await p.waitForTimeout(1500);
+ok(one(`select count(*) from feed_stock where farm_id=5 and name='Ensilage de maïs' and qty_kg=12000 and dm_pct=32 and price_dh=0.45`) === 1, 'éleveur : aliment disponible enregistré');
+await logout(); await login(acc.admin[0]); await H('nutrition'); await p.click('[data-ng=ok]'); await p.waitForTimeout(1500);
+ok(one(`select centre_ok and farm_ok from nutrition_grants where advisor_id=1 and farm_id=5 and status='open'`) === true, 'centre : accord enregistré, accès ouvert');
+await logout(); await login(NUTRI[0]);
+ok(await p.locator('a.li[href="#alimentation-5"]').count() === 1, 'nutritionniste : élevage visible après les deux accords');
+await H('elevage-5'); ok((await p.evaluate(() => location.hash)) === '#nutri', 'nutritionniste : fiche reproduction de l’élevage refusée');
+ok(sql(NUTRI[1], `select coalesce(json_agg(1),'[]') from animals where farm_id=5`).data.length > 0 && sql(NUTRI[1], `select coalesce(json_agg(type),'[]') from events where type::text in ('ia','diag')`).data.length === 0, 'nutritionniste : ni IA ni diagnostic visibles');
+await H('lait-5'); ok(await p.locator('#ml-csv').count() === 1 && await p.locator('a[href="#controle-5"]').count() === 0, 'nutritionniste : production laitière en lecture seule');
+await H('alimentation-5'); await p.click('a[data-cat="lact1"]'); await p.waitForTimeout(300);
+await p.click('#ra-add'); await p.waitForTimeout(200); await p.locator('.nu-row input[data-f=kg]').first().fill('35');
+await p.click('#ra-add'); await p.waitForTimeout(200); await p.locator('.nu-row select').nth(1).selectOption('Tourteau de soja'); await p.locator('.nu-row input[data-f=kg]').nth(1).fill('2,5');
+ok((await p.textContent('#ra-bal')).includes('UFL'), 'ration : bilan calculé en direct');
+await p.click('#ra button[type=submit]'); await p.waitForTimeout(1500);
+ok(one(`select count(*) from rations where farm_id=5 and advisor_id=1 and category='lact1' and jsonb_array_length(items)=2 and created_by='${NUTRI[1]}'`) === 1, 'nutritionniste : ration enregistrée sur le serveur');
+ok((await p.evaluate(() => location.hash)) === '#alimentation-5' && (await p.textContent('main')).includes('Tourteau de soja'), 'ration affichée sur la page Alimentation');
+await shot('nutri-alim');
+await logout(); await login(acc.farm[0]); await H('alimentation-5');
+ok((await p.textContent('main')).includes('Tourteau de soja'), 'éleveur : voit la ration formulée');
+await H('nutrition'); await p.click('[data-ng=no]'); await p.waitForTimeout(1500);
+ok(one(`select status from nutrition_grants where advisor_id=1 and farm_id=5 order by id desc limit 1`) === 'revoked', 'éleveur : accès retiré');
 ok(errs.length === 0, 'aucune erreur JavaScript ' + errs.join(' | '));
 await b.close(); srv.close();
 console.log(fails ? `${fails} échec(s)` : 'Tous les tests passent'); process.exit(fails ? 1 : 0);

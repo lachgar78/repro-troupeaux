@@ -62,6 +62,10 @@ export function mapEvent(r) {
 }
 export function mapMilk(r) { return { id: r.id, farm: +r.farm_id, from: dn(r.date_from), to: dn(r.date_to), litres: +r.litres, note: r.note || null }; }
 function milkRow(m) { return { id: m.id, farm_id: m.farm, date_from: ymd(m.from), date_to: ymd(m.to), litres: m.litres, note: m.note || null }; }
+export function mapAdvisor(r) { return { id: +r.id, name: r.name, company: r.company || '', kind: r.kind || 'conseil', phone: r.phone || '', active: r.active !== false }; }
+export function mapNGrant(r) { return { id: String(r.id), advisor: +r.advisor_id, farm: +r.farm_id, centreOk: !!r.centre_ok, farmOk: !!r.farm_ok, status: r.status, until: dn(r.valid_until), asked: dn(r.requested_at) }; }
+export function mapFeed(r) { return { id: r.id, farm: +r.farm_id, name: r.name, kind: r.kind, qty: +r.qty_kg, dm: r.dm_pct == null ? null : +r.dm_pct, ufl: r.ufl == null ? null : +r.ufl, pdin: r.pdin == null ? null : +r.pdin, pdie: r.pdie == null ? null : +r.pdie, price: r.price_dh == null ? null : +r.price_dh, updated: dn(r.updated_at) }; }
+export function mapRation(r) { return { id: r.id, farm: +r.farm_id, advisor: r.advisor_id == null ? null : +r.advisor_id, category: r.category, items: r.items || [], params: r.params || {}, note: r.note || '', date: dn(r.created_at) }; }
 export function mapGrant(r) {
   return { id: String(r.id), tech: +r.tech_id, farm: +r.farm_id, status: r.status, reason: r.reason || 'rempl',
     from: dn(r.valid_from), until: dn(r.valid_until), asked: dn(r.requested_at) };
@@ -74,7 +78,7 @@ function eventRow(e, farmId) {
 
 function build(raw, today) {
   const p = raw.profile;
-  const role = p.role === 'admin' ? { type: 'admin' } : p.role === 'tech' ? { type: 'tech', id: +p.tech_id } : { type: 'farm', id: +p.farm_id };
+  const role = p.role === 'admin' ? { type: 'admin' } : p.role === 'tech' ? { type: 'tech', id: +p.tech_id } : p.role === 'nutri' ? { type: 'nutri', id: +p.advisor_id } : { type: 'farm', id: +p.farm_id };
   const EVENTS = raw.events.map(mapEvent);
   const seen = new Set(EVENTS.map(e => e.id));
   for (const q of (rd(QUEUE) || [])) if (q.kind === 'event' && !seen.has(q.row.id)) EVENTS.push(mapEvent(q.row));
@@ -82,7 +86,8 @@ function build(raw, today) {
   for (const q of (rd(QUEUE) || [])) if (q.kind === 'milk' && !seenM.has(q.row.id)) MILK.push(mapMilk(q.row));
   return {
     role, name: p.display_name || '', TECHS: raw.techs.map(mapTech), FARMS: raw.farms.map(mapFarm),
-    COWS: raw.animals.map(r => mapCow(r, today)), EVENTS, MILK, GRANTS: raw.grants.map(mapGrant),
+    COWS: raw.animals.map(r => mapCow(r, today)), EVENTS, MILK, ADVISORS: (raw.advisors || []).map(mapAdvisor), NGRANTS: (raw.ngrants || []).map(mapNGrant),
+    FEEDS: (raw.feeds || []).map(mapFeed), RATIONS: (raw.rations || []).map(mapRation), GRANTS: raw.grants.map(mapGrant),
     DIR: raw.dir.map(r => ({ id: +r.id, name: r.name, zone: r.zone || '', tech: +r.tech_id }))
   };
 }
@@ -97,17 +102,23 @@ export async function load(today) {
   const { data: prof, error: pe } = await sb.rpc('my_profile');
   if (pe) throw pe;
   if (!prof || !prof.length) { const e = new Error('noprofile'); e.code = 'noprofile'; throw e; }
-  const [techs, farms, animals, events, grants, dirRes, milk] = await Promise.all([
+  // tables ajoutées par les scripts 0002 et 0004 : l'application fonctionne aussi tant qu'ils ne sont pas exécutés
+  const opt = p => p.catch(e => { console.warn('table absente ?', e && e.message); return []; });
+  const [techs, farms, animals, events, grants, dirRes, milk, advisors, ngrants, feeds, rations] = await Promise.all([
     all('technicians', 'id,name,phone,zone,base_town,base_lat,base_lng,active'),
     all('farms', 'id,name,breeder,phone,commune,zone,lat,lng,tech_id'),
     all('animals', 'id,farm_id,base_farm_id,tag,breed,birth_date,heifer,lact0,bought_on'),
     all('events', 'id,animal_id,farm_id,type,date,tech_id,data', 'id', q => q.is('deleted_at', null)),
     all('access_grants', 'id,tech_id,farm_id,status,reason,valid_from,valid_until,requested_at'),
     sb.rpc('farm_directory'),
-    all('milk_deliveries', 'id,farm_id,date_from,date_to,litres,note', 'id', q => q.is('deleted_at', null))
+    opt(all('milk_deliveries', 'id,farm_id,date_from,date_to,litres,note', 'id', q => q.is('deleted_at', null))),
+    opt(all('advisors', 'id,name,company,kind,phone,active')),
+    opt(all('nutrition_grants', 'id,advisor_id,farm_id,centre_ok,farm_ok,status,valid_until,requested_at')),
+    opt(all('feed_stock', 'id,farm_id,name,kind,qty_kg,dm_pct,ufl,pdin,pdie,price_dh,updated_at', 'id', q => q.is('deleted_at', null))),
+    opt(all('rations', 'id,farm_id,advisor_id,category,items,params,note,created_at', 'created_at', q => q.is('deleted_at', null)))
   ]);
   if (dirRes.error) throw dirRes.error;
-  const raw = { profile: prof[0], techs, farms, animals, events, grants, dir: dirRes.data || [], milk };
+  const raw = { profile: prof[0], techs, farms, animals, events, grants, dir: dirRes.data || [], milk, advisors, ngrants, feeds, rations };
   wr(CACHE, { at: Date.now(), raw });
   return build(raw, today);
 }
@@ -184,6 +195,33 @@ export async function saveTech(x) {
 // Retrait : ses élevages passent à un autre technicien, ses accès temporaires sont retirés (une seule opération sur le serveur)
 export async function retireTech(id, replacement) {
   const { data, error } = await sb.rpc('retire_technician', { tech: id, replacement });
+  if (error) throw error;
+  return data;
+}
+// ---------- Nutrition (demandent le réseau) ----------
+const rpc = async (fn, args) => { const { data, error } = await sb.rpc(fn, args); if (error) throw error; return data; };
+export const nutriRequest = farm => rpc('nutri_request', { farm });
+export const nutriInvite = (advisor, farm, until) => rpc('nutri_invite', { advisor, farm, until: until != null ? ymd(until) : null });
+export const nutriDecide = (grant_id, approve) => rpc('nutri_decide', { grant_id: +grant_id, approve });
+export async function loadNutriGrants() { return (await all('nutrition_grants', 'id,advisor_id,farm_id,centre_ok,farm_ok,status,valid_until,requested_at')).map(mapNGrant); }
+export async function saveFeed(f) {
+  const row = { farm_id: f.farm, name: f.name, kind: f.kind, qty_kg: f.qty, dm_pct: f.dm, ufl: f.ufl, pdin: f.pdin, pdie: f.pdie, price_dh: f.price, updated_at: new Date().toISOString() };
+  if (f.del) row.deleted_at = new Date().toISOString();
+  const q = f.id ? sb.from('feed_stock').update(row).eq('id', f.id) : sb.from('feed_stock').insert(row);
+  const { data, error } = await q.select('id,farm_id,name,kind,qty_kg,dm_pct,ufl,pdin,pdie,price_dh,updated_at').single();
+  if (error) throw error;
+  return data;
+}
+export async function saveRation(r) {
+  const row = { farm_id: r.farm, advisor_id: r.advisor, category: r.category, items: r.items, params: r.params, note: r.note || null };
+  const { data, error } = await sb.from('rations').insert(row).select('id,farm_id,advisor_id,category,items,params,note,created_at').single();
+  if (error) throw error;
+  return data;
+}
+export async function saveAdvisor(a) {
+  const row = { name: a.name, company: a.company || null, kind: a.kind, phone: a.phone || null, active: a.active !== false };
+  const q = a.id ? sb.from('advisors').update(row).eq('id', a.id) : sb.from('advisors').insert(row);
+  const { data, error } = await q.select('id,name,company,kind,phone,active').single();
   if (error) throw error;
   return data;
 }

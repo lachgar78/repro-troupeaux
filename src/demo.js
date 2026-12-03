@@ -113,5 +113,28 @@ export function generateDemo(TODAY){
       if(m<0){let s=0;for(let d=from;d<=to;d++)s+=herdDay.get(f.id*100000+d)||0;if(s>0)MILK.push({id:'m'+(MID++),farm:f.id,from,to,litres:Math.round(s*.93/1.03)})}
       else for(let d=from;d<=to;d++){const s=herdDay.get(f.id*100000+d)||0;if(s>0)MILK.push({id:'m'+(MID++),farm:f.id,from:d,to:d,litres:Math.round(s*(.9+RM()*.06)/1.03)})}}
   }
-  return {TECHS,FARMS,COWS,EVENTS:BASE_EVENTS,MILK};
+  /* ---------- Nutrition : conseillers, autorisations, stocks d'aliments, rations ---------- */
+  const ADVISORS=[{id:1,name:'Samira Haddou',company:'Nutri Conseil Maroc',kind:'conseil',phone:'0661 23 45 67',active:true},
+    {id:2,name:'Karim Bensaid',company:'Alf Distribution',kind:'fournisseur',phone:'0662 98 76 54',active:true}];
+  const NGRANTS=[{id:1,advisor:1,farm:5,centreOk:true,farmOk:true,status:'open',until:null,asked:TODAY-40},
+    {id:2,advisor:1,farm:9,centreOk:true,farmOk:false,status:'open',until:null,asked:TODAY-3},
+    {id:3,advisor:2,farm:2,centreOk:false,farmOk:true,status:'open',until:null,asked:TODAY-2}];
+  const L={mais:['Ensilage de maïs','fourrage',32,.90,45,66,.6],luz:['Luzerne verte','fourrage',20,.80,130,95,.5],fl:['Foin de luzerne','fourrage',85,.65,110,85,2.6],
+    pa:['Paille de blé','fourrage',88,.42,22,44,1.2],orge:['Orge grain','concentre',87,1.16,80,101,3.4],son:['Son de blé','concentre',87,.98,115,95,2.6],
+    tt:['Tourteau de tournesol','concentre',89,.80,230,120,4.2],ac:['Aliment composé vache laitière','concentre',88,1.00,120,110,4.6],cmv:['Minéraux et vitamines (CMV)','mineral',95,0,0,0,9]};
+  const RF=mulberry32(4242),FEEDS=[];let FID=1;
+  const feed=(farm,k,qty)=>{const v=L[k];FEEDS.push({id:'fd'+(FID++),farm,name:v[0],kind:v[1],qty,dm:v[2],ufl:v[3],pdin:v[4],pdie:v[5],price:v[6],updated:TODAY-Math.floor(RF()*20)})};
+  for(const f of FARMS){const n=f.size;
+    feed(f.id,f.zone==='Gharb'||f.zone==='Saïss'?'luz':'mais',Math.round(n*(400+RF()*900)/10)*10);
+    feed(f.id,'pa',Math.round(n*(80+RF()*200)/10)*10);feed(f.id,'fl',Math.round(n*(40+RF()*150)/10)*10);
+    feed(f.id,RF()<.5?'orge':'son',Math.round(n*(60+RF()*150)/10)*10);if(RF()<.6)feed(f.id,'ac',Math.round(n*(40+RF()*120)/10)*10);
+    if(RF()<.5)feed(f.id,'tt',Math.round(n*(10+RF()*40)/10)*10);feed(f.id,'cmv',Math.round(n*(1+RF()*4)))}
+  const it=(k,kg)=>{const v=L[k];return{feed:v[0],kind:v[1],kg,dm:v[2],ufl:v[3],pdin:v[4],pdie:v[5],price:v[6]}};
+  const RATIONS=[
+    {id:'r1',farm:5,advisor:1,category:'lact1',date:TODAY-20,params:{pv:600,milk:25,tb:3.8,tp:3.2},items:[it('mais',22),it('fl',4),it('pa',.5),it('orge',3.5),it('tt',2.5),it('ac',3),it('cmv',.2)],note:'Distribuer le concentré en 2 repas minimum.'},
+    {id:'r2',farm:5,advisor:1,category:'lact2',date:TODAY-20,params:{pv:600,milk:20,tb:3.9,tp:3.3},items:[it('mais',26),it('fl',3),it('pa',1.5),it('orge',3),it('tt',1.5),it('ac',2),it('cmv',.15)],note:''},
+    {id:'r3',farm:5,advisor:1,category:'lact3',date:TODAY-20,params:{pv:620,milk:14,tb:4.1,tp:3.4},items:[it('mais',25),it('fl',3),it('pa',1.5),it('orge',2),it('tt',1.8),it('cmv',.15)],note:''},
+    {id:'r4',farm:5,advisor:1,category:'taries',date:TODAY-20,params:{pv:650},items:[it('pa',4),it('fl',5),it('mais',8),it('orge',.5),it('tt',.4),it('cmv',.15)],note:'Trois semaines avant le vêlage : passer à 1,5 kg de concentré.'},
+    {id:'r5',farm:5,advisor:1,category:'genisses',date:TODAY-20,params:{pv:350,gmq:.7},items:[it('fl',3.5),it('pa',1.5),it('mais',6),it('orge',.8),it('tt',.3),it('cmv',.08)],note:''}];
+  return {TECHS,FARMS,COWS,EVENTS:BASE_EVENTS,MILK,ADVISORS,NGRANTS,FEEDS,RATIONS};
 }
