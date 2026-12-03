@@ -1,7 +1,7 @@
 -- Repro Troupeaux : nutritionnistes et fournisseurs d'aliments (à exécuter une fois, après 0003_techniciens.sql)
 -- Un nutritionniste (conseil ou fournisseur) ne voit un élevage que si le CENTRE et l'ÉLEVEUR l'ont tous deux autorisé.
 -- Il voit alors : la production laitière (livraisons, contrôles laitiers, vêlages, tarissements, entrées/sorties),
--- le stock d'aliments, et il formule les rations par catégorie. Il ne voit pas les inséminations ni les diagnostics.
+-- les ingrédients de l'élevage et leurs analyses, et il propose sa propre ration par lot (aucun calcul par l'application). Il ne voit pas les inséminations ni les diagnostics.
 
 -- ---------- Conseillers en nutrition / fournisseurs ----------
 create table if not exists advisors (
@@ -36,38 +36,59 @@ create table if not exists nutrition_grants (
 );
 create index if not exists nutrition_grants_farm on nutrition_grants (farm_id);
 
--- ---------- Stock d'aliments de l'élevage ----------
+-- ---------- Ingrédients disponibles chez l'éleveur (avec analyses, s'il les a) ----------
 create table if not exists feed_stock (
-  id          uuid primary key default gen_random_uuid(),
-  farm_id     bigint not null references farms(id),
-  name        text not null,
-  kind        text not null default 'fourrage' check (kind in ('fourrage','concentre','mineral','autre')),
-  qty_kg      numeric(12,1) not null default 0 check (qty_kg >= 0),   -- quantité disponible (kg bruts)
-  dm_pct      numeric(5,1) check (dm_pct > 0 and dm_pct <= 100),      -- matière sèche %
-  ufl         numeric(5,2),                                            -- UFL / kg MS
-  pdin        numeric(6,1),                                            -- g / kg MS
-  pdie        numeric(6,1),                                            -- g / kg MS
-  price_dh    numeric(8,2),                                            -- DH / kg brut
-  updated_at  timestamptz not null default now(),
-  created_by  uuid default auth.uid(),
-  deleted_at  timestamptz
+  id            uuid primary key default gen_random_uuid(),
+  farm_id       bigint not null references farms(id),
+  name          text not null,
+  kind          text not null default 'fourrage' check (kind in ('fourrage','concentre','mineral','autre')),
+  qty_kg        numeric(12,1) check (qty_kg >= 0),                         -- quantité disponible (kg bruts), facultative
+  dm_pct        numeric(5,1) check (dm_pct > 0 and dm_pct <= 100),        -- analyse : matière sèche %
+  mat_pct       numeric(5,1) check (mat_pct >= 0 and mat_pct <= 100),     -- analyse : matières azotées totales, % de la MS
+  cb_pct        numeric(5,1) check (cb_pct >= 0 and cb_pct <= 100),       -- analyse : cellulose brute, % de la MS
+  ufl           numeric(5,2),                                              -- analyse : UFL / kg MS
+  pdin          numeric(6,1),                                              -- analyse : g / kg MS
+  pdie          numeric(6,1),                                              -- analyse : g / kg MS
+  analysis_date date,
+  lab           text,                                                      -- laboratoire ou source de l'analyse
+  updated_at    timestamptz not null default now(),
+  created_by    uuid default auth.uid(),
+  deleted_at    timestamptz
 );
+-- si une première version de ce script a déjà été exécutée
+alter table feed_stock alter column qty_kg drop not null;
+alter table feed_stock alter column qty_kg drop default;
+alter table feed_stock add column if not exists mat_pct numeric(5,1) check (mat_pct >= 0 and mat_pct <= 100);
+alter table feed_stock add column if not exists cb_pct numeric(5,1) check (cb_pct >= 0 and cb_pct <= 100);
+alter table feed_stock add column if not exists analysis_date date;
+alter table feed_stock add column if not exists lab text;
 create index if not exists feed_stock_farm on feed_stock (farm_id);
 
--- ---------- Rations formulées par le nutritionniste ----------
+-- ---------- Rations proposées par le nutritionniste, par lot (l'application ne les calcule pas) ----------
+-- Chaque enregistrement est une version ; la ration en cours d'un lot est la plus récente. removed = lot retiré.
 create table if not exists rations (
   id          uuid primary key default gen_random_uuid(),
   farm_id     bigint not null references farms(id),
   advisor_id  bigint references advisors(id),
-  category    text not null check (category in ('lact1','lact2','lact3','taries','genisses')),
-  items       jsonb not null default '[]',   -- [{feed, kg, dm, ufl, pdin, pdie, price}] : kg bruts par animal et par jour
-  params      jsonb not null default '{}',   -- poids vif, lait visé, TB...
-  note        text,
+  lot         text not null,                 -- nom du lot, libre (ex. « Fraîches vêlées », « Taries »)
+  heads       integer check (heads >= 0),    -- nombre d'animaux du lot, facultatif
+  items       jsonb not null default '[]',   -- [{feed, kg}] : kg bruts par animal et par jour
+  note        text,                          -- consignes de distribution
+  removed     boolean not null default false,
   created_by  uuid default auth.uid(),
   created_at  timestamptz not null default now(),
   deleted_at  timestamptz
 );
-create index if not exists rations_farm on rations (farm_id, category, created_at);
+do $$ begin
+  if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'rations' and column_name = 'category') then
+    alter table rations drop constraint if exists rations_category_check;
+    alter table rations rename column category to lot;
+  end if;
+end $$;
+alter table rations add column if not exists heads integer check (heads >= 0);
+alter table rations add column if not exists removed boolean not null default false;
+drop index if exists rations_farm;
+create index rations_farm on rations (farm_id, lot, created_at);
 
 -- ---------- Fonctions ----------
 create or replace function my_advisor() returns bigint language sql stable security definer set search_path = public as
@@ -148,8 +169,9 @@ drop policy if exists md_nutri on milk_deliveries; create policy md_nutri on mil
 
 drop policy if exists fs_read on feed_stock; drop policy if exists fs_write on feed_stock; drop policy if exists fs_update on feed_stock;
 create policy fs_read   on feed_stock for select using (can_see_farm(farm_id) or can_nutri_farm(farm_id));
-create policy fs_write  on feed_stock for insert with check (can_see_farm(farm_id) or can_nutri_farm(farm_id));
-create policy fs_update on feed_stock for update using (can_see_farm(farm_id) or can_nutri_farm(farm_id)) with check (can_see_farm(farm_id) or can_nutri_farm(farm_id));
+-- les ingrédients sont fournis par l'élevage (éleveur, technicien, centre) : le nutritionniste les lit seulement
+create policy fs_write  on feed_stock for insert with check (can_see_farm(farm_id));
+create policy fs_update on feed_stock for update using (can_see_farm(farm_id)) with check (can_see_farm(farm_id));
 
 drop policy if exists r_read on rations; drop policy if exists r_write on rations; drop policy if exists r_update on rations;
 create policy r_read   on rations for select using (can_see_farm(farm_id) or can_nutri_farm(farm_id));

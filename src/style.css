@@ -380,3 +380,6 @@ nav.tabs{background:color-mix(in srgb,var(--surface) 88%,transparent);-webkit-ba
 .nu-x{padding:0;min-height:44px;width:44px;justify-content:center}
 .nu-row input{padding:10px 9px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:1rem;text-align:end}
 .nu-row input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.nu-ana{border:1px solid var(--line);border-radius:14px;padding:10px 12px 12px;margin:0;display:flex;flex-direction:column;gap:10px;min-width:0}
+.nu-ana legend{padding:0 6px;font-weight:600}
+.nu-row input[data-f=feed]{text-align:start}

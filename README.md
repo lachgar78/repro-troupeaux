@@ -24,8 +24,8 @@ Les règles d'accès sont appliquées par le serveur (sécurité par ligne de Po
 | `supabase/migrations/0001_init.sql` | tables, règles d'accès, déclencheurs |
 | `supabase/migrations/0002_lait.sql` | production laitière : livraisons et contrôle laitier |
 | `supabase/migrations/0003_techniciens.sql` | retrait d'un technicien (élevages réaffectés, accès coupé) |
-| `supabase/migrations/0004_nutrition.sql` | nutritionnistes et fournisseurs : accès avec double accord centre + éleveur, stock d'aliments, rations |
-| `src/nutrition.js` | calcul des rations (INRA simplifié : UFL, PDI, matière sèche) |
+| `supabase/migrations/0004_nutrition.sql` | nutritionnistes et fournisseurs : accès avec double accord centre + éleveur, ingrédients et analyses fournis par l'éleveur, rations par lot |
+| `src/nutrition.js` | liste d'ingrédients courants, ration en cours de chaque lot (aucun calcul de ration) |
 | `supabase/tests/` | tests des règles d'accès sur un PostgreSQL local |
 | `scripts/demo-seed.mjs` | génère des données fictives pour une base de **test** |
 | `tests/` | tests automatiques (mode démo, et bout en bout avec base locale) |
@@ -66,7 +66,7 @@ select id, 'farm', 5, 'Khalid Naciri' from auth.users where email = '0655555555@
 insert into profiles (user_id, role, advisor_id, display_name)
 select id, 'nutri', 1, 'Samira Haddou' from auth.users where email = '0677777777@tel.repro-troupeaux.local';
 ```
-Un nutritionniste ne voit un élevage qu'après l'accord du centre **et** de l'éleveur (menu **Accès nutrition**). Il voit alors la production laitière et le stock d'aliments, et formule les rations ; il ne voit ni les IA ni les diagnostics.
+Un nutritionniste ne voit un élevage qu'après l'accord du centre **et** de l'éleveur (menu **Accès nutrition**). Il voit alors la production laitière et les ingrédients fournis par l'éleveur (avec leurs analyses), et propose sa propre ration pour chaque lot ; l'application ne calcule pas les rations. Il ne voit ni les IA ni les diagnostics.
 Dans l'application, l'utilisateur tape simplement `06 12 34 56 78` (ou `+212 6 12 34 56 78`).
 
 ### 4. Mettre en ligne

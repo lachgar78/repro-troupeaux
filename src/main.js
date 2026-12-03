@@ -165,49 +165,42 @@ rp_edited:['Édité le {0} · Repro Troupeaux','حُرر في {0} · متابع�
 cs_gest:['Gestantes','عشار'],cs_tar:['Taries','جافة'],cs_ins:['Inséminées','ملقحة'],cs_vi:['Vides à inséminer','فارغة للتلقيح'],cs_vw:['Vides < 60 j','فارغة < 60 يوما'],cs_hr:['Génisses à inséminer','عجلات للتلقيح'],cs_hy:['Génisses < 15 mois','عجلات < 15 شهرا'],
 rp_cat:['Catégorie','الفئة'],rp_detail:['Situation','الوضعية'],rp_page:['Page','صفحة'],rp_years:['{0} ans','{0} سنة'],rp_summary:['Récapitulatif','ملخص'],rp_sign:['Visa du responsable','تأشيرة المسؤول'],
 ml_projFew:['Lait 305 j projeté à partir de {0} contrôles : estimation encore approximative (± 15 %), plus fiable à partir de 6 contrôles.','حليب 305 أيام متوقع انطلاقا من {0} مراقبات: تقدير تقريبي (± 15%)، يصبح أدق ابتداء من 6 مراقبات.'],ml_csv:['Exporter les lactations (CSV)','تصدير المواسم (CSV)'],ml_ofTot:['{0} % des vaches contrôlées','{0}% من الأبقار المراقَبة'],
-nu_short:['Accès','الصلاحيات'],nu_title:['Alimentation','التغذية'],nu_sub:['Stock d’aliments de l’élevage et rations par catégorie, formulées par le nutritionniste.','مخزون الأعلاف في الضيعة والعلائق حسب الفئة، يعدها خبير التغذية.'],
+nu_short:['Accès','الصلاحيات'],nu_title:['Alimentation','التغذية'],nu_sub:['Ingrédients fournis par l’éleveur et rations proposées par le nutritionniste, lot par lot.','المكونات التي يوفرها المربي والعلائق التي يقترحها خبير التغذية، حسب كل مجموعة.'],
 nu_access:['Accès nutrition','صلاحيات التغذية'],nu_accessSub:['Conseillers en nutrition et fournisseurs d’aliments','مستشارو التغذية ومزودو الأعلاف'],
-nu_herd:['Troupeau par catégorie','القطيع حسب الفئة'],nu_rations:['Rations','العلائق'],nu_stock:['Aliments disponibles','الأعلاف المتوفرة'],
-nu_addFeed:['Ajouter un aliment','إضافة علف'],nu_editFeed:['Modifier l’aliment','تعديل العلف'],nu_delFeed:['Supprimer','حذف'],nu_feed:['Aliment','العلف'],
-nu_kgBrut:['kg bruts','كلغ خام'],nu_kgMS:['kg MS','كلغ مادة جافة'],nu_ms:['Matière sèche ingérée','المادة الجافة المستهلكة'],
-nu_milkAllowed:['Lait permis','الحليب الممكن'],nu_eP:['par l’énergie / par les protéines','حسب الطاقة / حسب البروتين'],nu_conc:['Concentrés dans la MS','المركزات في المادة الجافة'],
-nu_cost:['Coût par animal et par jour','التكلفة لكل رأس في اليوم'],nu_costHead:['DH/animal/j','درهم/رأس/يوم'],nu_dayCost:['Coût journalier du troupeau','التكلفة اليومية للقطيع'],
-nu_by:['Par {0}, le {1}','من طرف {0}، بتاريخ {1}'],nu_forMilk:['pour {0} kg de lait','لـ {0} كلغ من الحليب'],nu_edit:['Modifier','تعديل'],nu_make:['Formuler','إعداد'],
-nu_noRation:['Pas encore de ration pour cette catégorie.','لا توجد عليقة بعد لهذه الفئة.'],nu_perDay:['{0} kg/j consommés','{0} كلغ/يوم مستهلكة'],nu_days:['{0} j','{0} يوما'],
-nu_daysNote:['Jours de stock = quantité disponible ÷ consommation de toutes les rations (effectif × kg par animal).','أيام المخزون = الكمية المتوفرة ÷ استهلاك كل العلائق (العدد × كلغ لكل رأس).'],
-nu_noStock:['Aucun aliment saisi. L’éleveur ou le nutritionniste peut ajouter les aliments disponibles.','لم يتم إدخال أي علف. يمكن للمربي أو لخبير التغذية إضافة الأعلاف المتوفرة.'],
-nu_method:['Calculs selon le système INRA (UFL, PDI), en version simplifiée : repères pour le nutritionniste, à ajuster avec les analyses des fourrages.','حسابات حسب نظام INRA (UFL، PDI) في صيغة مبسطة: مؤشرات لخبير التغذية، تعدل حسب تحاليل الأعلاف.'],
-nu_lib:['Choisir dans la liste','اختيار من اللائحة'],nu_libNote:['Remplit les valeurs moyennes des tables (à corriger si vous avez une analyse).','يملأ القيم المتوسطة من الجداول (تصحح إذا توفر تحليل).'],
-nu_qty:['Quantité disponible (kg bruts)','الكمية المتوفرة (كلغ خام)'],nu_dm:['Matière sèche (%)','المادة الجافة (%)'],nu_price:['Prix (DH/kg brut)','الثمن (درهم/كلغ خام)'],
-nu_errName:['Indiquez le nom de l’aliment.','أدخل اسم العلف.'],nu_errQty:['Indiquez la quantité disponible en kg.','أدخل الكمية المتوفرة بالكلغ.'],nu_errDm:['La matière sèche doit être entre 1 et 100 %.','يجب أن تكون المادة الجافة بين 1 و100%.'],
-nu_feedDel:['Aliment supprimé : {0}','تم حذف العلف: {0}'],nu_feedSaved:['Aliment enregistré : {0}','تم حفظ العلف: {0}'],
-nu_rationOf:['Ration : {0}','العليقة: {0}'],nu_rationNote:['{0} animaux dans cette catégorie. Quantités en kg bruts par animal et par jour.','{0} رأس في هذه الفئة. الكميات بالكلغ الخام لكل رأس في اليوم.'],
-nu_pv:['Poids vif (kg)','الوزن الحي (كلغ)'],nu_milkT:['Lait visé (kg/j)','الحليب المستهدف (كلغ/يوم)'],nu_gmq:['Croissance visée (kg/j)','النمو المستهدف (كلغ/يوم)'],
-nu_milkHint:['Moyenne des derniers contrôles de cette catégorie : {0} kg/j.','متوسط آخر المراقبات لهذه الفئة: {0} كلغ/يوم.'],
-nu_items:['Aliments de la ration','أعلاف العليقة'],nu_addItem:['Ajouter un aliment','إضافة علف'],nu_itemsNote:['Les aliments du stock de l’élevage apparaissent en premier, avec leurs valeurs.','تظهر أعلاف مخزون الضيعة أولا مع قيمها.'],
-nu_balance:['Bilan de la ration','حصيلة العليقة'],nu_saveRation:['Enregistrer la ration','حفظ العليقة'],
-nu_errItems:['Ajoutez au moins un aliment avec une quantité.','أضف علفا واحدا على الأقل مع كميته.'],nu_errDmItem:['Un aliment n’a pas de matière sèche : complétez-le dans le stock.','أحد الأعلاف بدون مادة جافة: أكمله في المخزون.'],
-nu_rationSaved:['Ration enregistrée : {0}','تم حفظ العليقة: {0}'],nu_myFarms:['Mes élevages','ضيعاتي'],nu_nRations:['{0} ration(s)','{0} عليقة'],
+nu_herd:['Le troupeau aujourd’hui','القطيع اليوم'],nu_herdNote:['Pour information, d’après les vêlages et les contrôles laitiers.','للعلم، حسب الولادات والمراقبات الحليبية.'],
+nu_rations:['Rations par lot','العلائق حسب المجموعة'],nu_newLot:['Proposer une ration pour un lot','اقتراح عليقة لمجموعة'],nu_noLot:['Aucune ration proposée pour l’instant.','لم تقترح أي عليقة بعد.'],
+nu_noCalc:['Rations proposées par le nutritionniste : l’application ne fait aucun calcul.','علائق يقترحها خبير التغذية: التطبيق لا يقوم بأي حساب.'],
+nu_stock:['Ingrédients disponibles','المكونات المتوفرة'],nu_addFeed:['Ajouter un ingrédient','إضافة مكون'],nu_editFeed:['Modifier l’ingrédient','تعديل المكون'],nu_delFeed:['Supprimer','حذف'],nu_feed:['Ingrédient','المكون'],
+nu_noStock:['Aucun ingrédient saisi. L’éleveur ajoute ici les aliments dont il dispose.','لم يتم إدخال أي مكون. يضيف المربي هنا الأعلاف المتوفرة لديه.'],
+nu_stockByFarm:['Les ingrédients et leurs analyses sont fournis par l’éleveur.','المكونات وتحاليلها يوفرها المربي.'],
+nu_qty:['Quantité disponible (kg, facultatif)','الكمية المتوفرة (كلغ، اختياري)'],nu_ana:['Analyse (facultatif)','التحليل (اختياري)'],
+nu_anaNote:['Recopiez les résultats du bulletin d’analyse si vous en avez un. Les valeurs sont rapportées à la matière sèche.','انقل نتائج ورقة التحليل إن وجدت. القيم محسوبة على المادة الجافة.'],
+nu_dm:['Matière sèche (%)','المادة الجافة (%)'],nu_mat:['MAT (% MS)','البروتين الخام (% م.ج)'],nu_cb:['Cellulose brute (% MS)','الألياف الخام (% م.ج)'],nu_adate:['Date de l’analyse','تاريخ التحليل'],nu_lab:['Laboratoire ou source','المختبر أو المصدر'],
+nu_noAna:['Sans analyse','بدون تحليل'],nu_anaOn:['Analyse du {0}','تحليل بتاريخ {0}'],
+nu_errName:['Indiquez le nom de l’ingrédient.','أدخل اسم المكون.'],nu_errQty:['La quantité doit être un nombre positif.','يجب أن تكون الكمية رقما موجبا.'],nu_errNum:['Une valeur d’analyse n’est pas valable (pourcentage entre 0 et 100).','إحدى قيم التحليل غير صحيحة (نسبة بين 0 و100).'],
+nu_feedDel:['Ingrédient supprimé : {0}','تم حذف المكون: {0}'],nu_feedSaved:['Ingrédient enregistré : {0}','تم حفظ المكون: {0}'],
+nu_by:['Par {0}, le {1}','من طرف {0}، بتاريخ {1}'],nu_edit:['Modifier','تعديل'],nu_newRation:['Nouvelle ration','عليقة جديدة'],nu_rationOf:['Ration : {0}','العليقة: {0}'],
+nu_lot:['Nom du lot','اسم المجموعة'],nu_lotEx:['ex. Fraîches vêlées, Taries, Génisses','مثال: حديثة الولادة، الجافة، العجلات'],nu_heads:['Nombre d’animaux (facultatif)','عدد الحيوانات (اختياري)'],nu_headsN:['{0} animaux','{0} رأس'],
+nu_herdHint:['Troupeau actuel : {0}.','القطيع الحالي: {0}.'],
+nu_items:['Ingrédients de la ration','مكونات العليقة'],nu_itemsNote:['Quantités en kg bruts par animal et par jour. Les ingrédients de l’élevage sont proposés à la saisie.','الكميات بالكلغ الخام لكل رأس في اليوم. تقترح مكونات الضيعة عند الكتابة.'],
+nu_kgDay:['kg/animal/j','كلغ/رأس/يوم'],nu_addItem:['Ajouter une ligne','إضافة سطر'],nu_consignes:['Consignes de distribution','تعليمات التوزيع'],nu_saveRation:['Enregistrer la ration','حفظ العليقة'],
+nu_errLot:['Indiquez le nom du lot.','أدخل اسم المجموعة.'],nu_errItems:['Ajoutez au moins un ingrédient avec sa quantité.','أضف مكونا واحدا على الأقل مع كميته.'],nu_errKg:['Une quantité n’est pas valable.','إحدى الكميات غير صحيحة.'],
+nu_removeLot:['Retirer ce lot','حذف هذه المجموعة'],nu_lotRemoved:['Lot retiré : {0}','تم حذف المجموعة: {0}'],nu_rationSaved:['Ration enregistrée : {0}','تم حفظ العليقة: {0}'],
+nu_myFarms:['Mes élevages','ضيعاتي'],nu_nRations:['{0} lot(s)','{0} مجموعة'],nu_stockN:['{0} ingrédient(s)','{0} مكون'],
 nu_none:['Aucun élevage autorisé pour l’instant. Demandez l’accès : le centre et l’éleveur doivent tous deux accepter.','لا توجد ضيعة مرخصة حاليا. اطلب الصلاحية: يجب أن يوافق المركز والمربي معا.'],
 nu_requests:['Mes demandes','طلباتي'],nu_reqBtn:['Demander l’accès à un élevage','طلب الصلاحية على ضيعة'],
-nu_rulesNutri:['Vous voyez la production laitière, les contrôles et le stock d’aliments des élevages autorisés. Les inséminations et les diagnostics ne vous sont pas visibles.','ترى الإنتاج الحليبي والمراقبات ومخزون الأعلاف في الضيعات المرخصة. التلقيحات والتشخيصات غير مرئية لك.'],
-nu_rules:['Un nutritionniste ou un fournisseur d’aliments n’ouvre un élevage que si le centre ET l’éleveur l’ont autorisé. Il voit alors la production laitière, les contrôles et le stock d’aliments, et il formule les rations. Il ne voit ni les inséminations ni les diagnostics. Le centre ou l’éleveur peut retirer l’accès à tout moment.','لا يفتح خبير التغذية أو مزود الأعلاف ضيعة إلا إذا رخص له المركز والمربي معا. يرى حينها الإنتاج الحليبي والمراقبات ومخزون الأعلاف ويعد العلائق، ولا يرى التلقيحات ولا التشخيصات. يمكن للمركز أو المربي سحب الصلاحية في أي وقت.'],
+nu_rulesNutri:['Vous voyez la production laitière, les contrôles et les ingrédients (avec leurs analyses) des élevages autorisés, et vous proposez vos rations par lot. Les inséminations et les diagnostics ne vous sont pas visibles.','ترى الإنتاج الحليبي والمراقبات والمكونات (مع تحاليلها) في الضيعات المرخصة، وتقترح علائقك حسب المجموعة. التلقيحات والتشخيصات غير مرئية لك.'],
+nu_rules:['Un nutritionniste ou un fournisseur d’aliments n’ouvre un élevage que si le centre ET l’éleveur l’ont autorisé. Il voit alors la production laitière, les contrôles et les ingrédients fournis par l’éleveur, et il propose ses rations par lot. Il ne voit ni les inséminations ni les diagnostics. Le centre ou l’éleveur peut retirer l’accès à tout moment.','لا يفتح خبير التغذية أو مزود الأعلاف ضيعة إلا إذا رخص له المركز والمربي معا. يرى حينها الإنتاج الحليبي والمراقبات والمكونات التي يوفرها المربي، ويقترح علائقه حسب المجموعة، ولا يرى التلقيحات ولا التشخيصات. يمكن للمركز أو المربي سحب الصلاحية في أي وقت.'],
 nu_reqNote:['Le centre et l’éleveur reçoivent la demande.','يتوصل المركز والمربي بالطلب.'],nu_giveUp:['Renoncer','التخلي'],nu_centre:['Centre','المركز'],
 nu_waitBoth:['En attente du centre et de l’éleveur','في انتظار المركز والمربي'],nu_waitCentre:['En attente du centre','في انتظار المركز'],nu_waitFarm:['En attente de l’éleveur','في انتظار المربي'],
 nu_invite:['Autoriser un nutritionniste','الترخيص لخبير تغذية'],nu_advisor:['Nutritionniste ou fournisseur','خبير التغذية أو المزود'],
 nu_invNoteA:['Accord du centre. L’éleveur doit aussi accepter.','موافقة المركز. يجب أن يوافق المربي أيضا.'],nu_invNoteF:['Votre accord. Le centre doit aussi accepter.','موافقتك. يجب أن يوافق المركز أيضا.'],
 nu_advisors:['Nutritionnistes et fournisseurs','خبراء التغذية والمزودون'],nu_newAdv:['Nouveau nutritionniste','خبير تغذية جديد'],nu_editAdv:['Modifier le nutritionniste','تعديل خبير التغذية'],
 nu_advNote:['Créez ensuite son compte de connexion (voir le guide d’installation).','أنشئ بعد ذلك حساب الدخول الخاص به (انظر دليل التثبيت).'],nu_company:['Société','الشركة'],nu_advActive:['Actif','نشيط'],
-nu_stockN:['{0} aliment(s) en stock','{0} علف في المخزون'],nu_banner:['{0} demande(s) d’accès nutrition à valider','{0} طلب صلاحية تغذية في انتظار موافقتك'],
+nu_banner:['{0} demande(s) d’accès nutrition à valider','{0} طلب صلاحية تغذية في انتظار موافقتك'],
 nc_lact1:['Début de lactation (< 100 j)','بداية الموسم (< 100 يوم)'],nc_lact2:['Milieu de lactation (100-200 j)','وسط الموسم (100-200 يوم)'],nc_lact3:['Fin de lactation (> 200 j)','نهاية الموسم (> 200 يوم)'],nc_taries:['Vaches taries','الأبقار الجافة'],nc_genisses:['Génisses','العجلات'],
 nk_fourrage:['Fourrage','علف خشن'],nk_concentre:['Concentré','مركز'],nk_mineral:['Minéral','معادن'],nk_autre:['Autre','آخر'],
 ak_conseil:['Conseil en nutrition','استشارة التغذية'],ak_fournisseur:['Fournisseur d’aliments','مزود الأعلاف'],r_nutri:['Nutritionnistes','خبراء التغذية'],
-nf_acid:['Plus de 50 % de concentrés dans la MS : risque d’acidose.','أكثر من 50% من المركزات في المادة الجافة: خطر الحموضة.'],
-nf_dmHigh:['Matière sèche au-dessus de la capacité d’ingestion : la ration ne sera pas tout consommée.','المادة الجافة تفوق قدرة الاستهلاك: لن تستهلك العليقة كاملة.'],
-nf_dmLow:['Matière sèche trop faible : encombrement insuffisant.','المادة الجافة ضعيفة جدا: امتلاء غير كاف.'],
-nf_nExcess:['Excès d’azote dégradable (PDIN > PDIE) : énergie à rééquilibrer.','فائض الآزوت المتحلل (PDIN > PDIE): يجب إعادة توازن الطاقة.'],
-nf_nLack:['Manque d’azote dégradable (PDIE > PDIN) : ajouter un tourteau.','نقص الآزوت المتحلل (PDIE > PDIN): أضف كسبا.'],
-nf_uflLow:['Énergie insuffisante (moins de 95 % des besoins).','طاقة غير كافية (أقل من 95% من الحاجيات).'],nf_pdiLow:['Protéines insuffisantes (moins de 95 % des besoins).','بروتين غير كاف (أقل من 95% من الحاجيات).'],
 };
 let lang='fr';
 try{lang=localStorage.getItem('rt-lang')||'fr'}catch(e){}
@@ -237,7 +230,7 @@ function setData(d){
   COWS.forEach(c=>{if(c.farm0==null)c.farm0=c.farm});
   if(!store.LIVE){try{USER_COWS=JSON.parse(localStorage.getItem('rt-user-cows')||'[]')||[]}catch(e){USER_COWS=[]}USER_COWS.forEach(c=>COWS.push(c))}
   ADVISORS=d.ADVISORS||[];NGR=d.NGRANTS||[];FEEDS=d.FEEDS||[];RATIONS=d.RATIONS||[];
-  if(!store.LIVE){try{const r=JSON.parse(localStorage.getItem('rt-nutri')||'null');if(r&&Array.isArray(r.ADVISORS)){ADVISORS=r.ADVISORS;NGR=r.NGR||[];FEEDS=r.FEEDS||[];RATIONS=r.RATIONS||[]}}catch(e){}}
+  if(!store.LIVE){try{const r=JSON.parse(localStorage.getItem('rt-nutri')||'null');if(r&&Array.isArray(r.ADVISORS)&&(r.RATIONS||[]).every(x=>x.lot!=null)){ADVISORS=r.ADVISORS;NGR=r.NGR||[];FEEDS=r.FEEDS||[];RATIONS=r.RATIONS||[]}}catch(e){}}
   DIR=d.DIR||FARMS.map(f=>({id:f.id,name:f.name,zone:f.zone,tech:f.tech}));
   COWMAP=new Map(COWS.map(c=>[c.id,c]));FARMMAP=new Map(FARMS.map(f=>[f.id,f]));TECHMAP=new Map(TECHS.map(x=>[x.id,x]));DIRMAP=new Map(DIR.map(f=>[f.id,f]));
 }
@@ -1442,108 +1435,104 @@ const ngChip=g=>{const st=ngState(g),cls={pending:'warn',active:'good',refused:'
 const ngWaits=g=>ngState(g)!=='pending'?'':`<span class="note">${!g.centreOk&&!g.farmOk?t('nu_waitBoth'):!g.centreOk?t('nu_waitCentre'):t('nu_waitFarm')}</span>`;
 const myFarmPending=()=>role.type==='farm'?NGR.filter(g=>g.farm===role.id&&ngState(g)==='pending'&&!g.farmOk):[];
 const centrePending=()=>NGR.filter(g=>ngState(g)==='pending'&&!g.centreOk);
-const NCAT_ICO={lact1:'milk',lact2:'milk',lact3:'milk',taries:'drop',genisses:'baby'};
-function herdCats(fid){const out={};for(const k of nutri.CATS_N)out[k]={n:0,milk:[]};
+function herdCats(fid){const out={};for(const k of nutri.STAGES)out[k]={n:0,milk:[]};
   for(const c of COWS){if(c.farm!==fid||A[c.id].reform)continue;const L=inMilkNow(c);
     if(L){const dim=TODAY-L.calv,k=dim<100?'lact1':dim<200?'lact2':'lact3';out[k].n++;const lt=L.tests[L.tests.length-1];if(lt&&TODAY-lt.date<=60)out[k].milk.push(lt.kg)}
     else if(lactsOf(c).length||A[c.id].cycles.some(cy=>cy.calv!=null)||(c.lact0||0)>0)out.taries.n++;else out.genisses.n++}
   for(const k in out){const m=out[k].milk;out[k].avg=m.length?m.reduce((a,b)=>a+b,0)/m.length:null}
   return out}
-const lastRation=(fid,cat)=>RATIONS.filter(r=>r.farm===fid&&r.category===cat).sort((a,b)=>(b.date-a.date)||(String(b.id)<String(a.id)?-1:1))[0];
+const curRations=fid=>nutri.currentRations(RATIONS,fid);
 const canEditRation=fid=>role.type==='admin'||(role.type==='nutri'&&nutriOk(role.id,fid));
-const canEditStock=fid=>role.type!=='nutri'||nutriOk(role.id,fid);
-function balanceLine(b,cat){const pct=v=>v==null?'—':nf(v,0)+' %',cls=v=>v==null?'':v<95?'bad':v>115?'warn':'good';
-  return `<div class="nu-bal"><div><span>${t('nu_ms')}</span><b>${nf(b.A.dm,1)} / ${nf(b.N.dmi,1)} kg</b><span class="chip ${b.dmPct<85||b.dmPct>110?'warn':'good'}">${pct(b.dmPct)}</span></div>
-  <div><span>UFL</span><b>${nf(b.A.ufl,1)} / ${nf(b.N.ufl,1)}</b><span class="chip ${cls(b.uflPct)}">${pct(b.uflPct)}</span></div>
-  <div><span>PDI (g)</span><b>${fmtN(b.A.pdi)} / ${fmtN(b.N.pdi)}</b><span class="chip ${cls(b.pdiPct)}">${pct(b.pdiPct)}</span></div>
-  ${nutri.LACT_CATS.includes(cat)?`<div><span>${t('nu_milkAllowed')}</span><b>${nf(b.milkE,1)} / ${nf(b.milkP,1)} kg</b><span class="note">${t('nu_eP')}</span></div>`:''}
-  <div><span>${t('nu_conc')}</span><b>${nf(b.A.concPct,0)} %</b></div><div><span>${t('nu_cost')}</span><b>${b.A.cost?nf(b.A.cost,1)+' '+t('dh'):'—'}</b></div></div>
-  ${b.flags.length?`<div style="display:flex;flex-direction:column;gap:4px">${b.flags.map(f=>`<span class="chip warn" style="white-space:normal;align-self:flex-start">${t('nf_'+f)}</span>`).join('')}</div>`:''}`}
-function rationCard(fid,cat,H){const r=lastRation(fid,cat),h=H[cat];
-  const head=`<div class="sec-h"><h3 style="margin:0;display:flex;gap:8px;align-items:center"><span class="eb t-controle">${ico(NCAT_ICO[cat])}</span>${t('nc_'+cat)} <span class="count">${h.n}</span></h3>${canEditRation(fid)?`<a class="back" href="#ration-${fid}" data-cat="${cat}">${t(r?'nu_edit':'nu_make')} ${CHEV}</a>`:''}</div>`;
-  if(!r)return `<div class="card nu-card">${head}<div class="empty">${t('nu_noRation')}</div></div>`;
-  const b=nutri.balance(cat,r.params,r.items);
-  return `<div class="card nu-card">${head}<span class="note">${t('nu_by',esc(advName(r.advisor)),fmt(r.date))}${r.params.milk?' · '+t('nu_forMilk',nf(+r.params.milk,0)):''}</span>
-  <table class="nu-t"><thead><tr><th>${t('nu_feed')}</th><th class="n">${t('nu_kgBrut')}</th><th class="n">${t('nu_kgMS')}</th></tr></thead><tbody>${r.items.map(i=>`<tr><td>${esc(i.feed)}</td><td class="n"><b>${nf(+i.kg,i.kg%1?1:0)}</b></td><td class="n">${nf(i.kg*(i.dm||0)/100,1)}</td></tr>`).join('')}</tbody></table>
-  ${balanceLine(b,cat)}${r.note?`<p class="note" style="margin:0">${esc(r.note)}</p>`:''}</div>`}
+const canEditStock=fid=>role.type!=='nutri';   // les ingrédients sont fournis par l'élevage
+const nv=v=>v==null?'':String(+v).replace('.',',');
+function anaTxt(s){const p=[];if(s.dm!=null)p.push('MS '+nv(s.dm)+' %');if(s.mat!=null)p.push('MAT '+nv(s.mat)+' %');if(s.cb!=null)p.push('CB '+nv(s.cb)+' %');
+  if(s.ufl!=null)p.push(nv(s.ufl)+' UFL');if(s.pdin!=null)p.push('PDIN '+nv(s.pdin));if(s.pdie!=null)p.push('PDIE '+nv(s.pdie));return p.join(' · ')}
+function rationCard(fid,r){
+  return `<div class="card nu-card"><div class="sec-h"><h3 style="margin:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="eb t-controle">${ico('feed')}</span>${esc(r.lot)}${r.heads!=null?` <span class="count">${t('nu_headsN',r.heads)}</span>`:''}</h3>
+    ${canEditRation(fid)?`<a class="back" href="#ration-${fid}" data-lot="${esc(r.lot)}">${t('nu_edit')} ${CHEV}</a>`:''}</div>
+  <span class="note">${t('nu_by',esc(r.advisor!=null?advName(r.advisor):t('nu_centre')),fmt(r.date))}</span>
+  <table class="nu-t"><thead><tr><th>${t('nu_feed')}</th><th class="n">${t('nu_kgDay')}</th></tr></thead><tbody>${r.items.map(i=>`<tr><td>${esc(i.feed)}</td><td class="n"><b>${nv(i.kg)}</b></td></tr>`).join('')}</tbody></table>
+  ${r.note?`<div><span class="eyebrow">${t('nu_consignes')}</span><p style="margin:2px 0 0;white-space:pre-wrap">${esc(r.note)}</p></div>`:''}</div>`}
 function vAlim(fid){
-  const f=FARMMAP.get(fid),H=herdCats(fid),rs=nutri.CATS_N.map(k=>lastRation(fid,k)).filter(Boolean);
-  const counts={};for(const k of nutri.CATS_N)counts[k]=H[k].n;
-  const stock=nutri.autonomy(FEEDS.filter(x=>x.farm===fid),rs,counts).sort((a,b)=>(a.days??1e9)-(b.days??1e9));
+  const f=FARMMAP.get(fid),H=herdCats(fid),rs=curRations(fid),stock=FEEDS.filter(x=>x.farm===fid).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
   const back=role.type==='nutri'?`<a class="back" href="#nutri">${lang==='ar'?'→':'←'} ${t('nu_myFarms')}</a>`:role.type==='farm'?'':`<a class="back" href="#elevage-${fid}">${lang==='ar'?'→':'←'} ${esc(f.name)}</a>`;
-  const dayCost=rs.reduce((a,r)=>a+nutri.supply(r.items).cost*(counts[r.category]||0),0);
+  const edit=canEditStock(fid);
   return `${back}<div class="head"><span class="eyebrow">${esc(f.name)} · ${esc(f.breeder)}</span><h1>${t('nu_title')}</h1><span class="note">${t('nu_sub')}</span></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">${role.type==='nutri'?`<a class="btn ghost" href="#lait-${fid}">${ico('milk')} ${t('ml_title')}</a>`:''}${role.type!=='tech'?`<a class="btn ghost" href="#nutrition">${ico('key')} ${t('nu_access')}</a>`:''}</div>
-  <section><h2>${t('nu_herd')}</h2><div class="tablewrap"><table><thead><tr><th>${t('rp_cat')}</th><th class="n">${t('effectif')}</th><th class="n">${t('ml_avgKg')}</th><th class="n">${t('nu_costHead')}</th></tr></thead><tbody>
-    ${nutri.CATS_N.map(k=>{const r=lastRation(fid,k);return `<tr><td>${t('nc_'+k)}</td><td class="n"><b>${H[k].n}</b></td><td class="n">${H[k].avg!=null?nf(H[k].avg,1):'—'}</td><td class="n">${r?nf(nutri.supply(r.items).cost,1):'—'}</td></tr>`}).join('')}
-    <tr class="tot"><td>${t('nu_dayCost')}</td><td class="n">${nutri.CATS_N.reduce((a,k)=>a+H[k].n,0)}</td><td></td><td class="n">${dayCost?fmtN(dayCost)+' '+t('dh'):'—'}</td></tr></tbody></table></div></section>
-  <section><h2>${t('nu_rations')}</h2>${nutri.CATS_N.map(k=>rationCard(fid,k,H)).join('')}</section>
-  <section><div class="sec-h"><h2>${t('nu_stock')}</h2>${canEditStock(fid)?`<a class="btn" href="#aliment-${fid}" data-feed="">${ico('plus')} ${t('nu_addFeed')}</a>`:''}</div>
-    <div class="card list">${stock.length?stock.map(s=>`<a class="li" href="#aliment-${fid}" data-feed="${esc(s.id)}"><span class="eb t-controle">${ico(s.kind==='concentre'?'layers':s.kind==='mineral'?'flask':'feed')}</span><div class="li-main"><span class="li-t">${esc(s.name)}</span><span class="li-s">${fmtN(s.qty)} kg${s.perDay?' · '+t('nu_perDay',fmtN(s.perDay)):''}${s.dm?' · MS '+nf(s.dm,0)+' %':''}${s.ufl!=null?' · '+nf(s.ufl,2)+' UFL':''}${s.price?' · '+nf(s.price,2)+' '+t('dh')+'/kg':''}</span></div><div class="li-end">${s.days!=null?`<span class="chip ${s.days<15?'bad':s.days<30?'warn':'good'}">${t('nu_days',fmtN(s.days))}</span>`:''}${CHEV}</div></a>`).join(''):`<div class="empty">${t('nu_noStock')}</div>`}</div>
-    <span class="note">${t('nu_daysNote')}</span></section>
-  <p class="note">${t('nu_method')}</p>`}
-let feedEdit=null,ratCat='lact1',ratDraft=null;
-document.addEventListener('click',ev=>{const a=ev.target.closest&&ev.target.closest('[data-feed],[data-cat]');if(!a)return;if(a.dataset.feed!=null)feedEdit=a.dataset.feed||null;if(a.dataset.cat){ratCat=a.dataset.cat;ratDraft=null}},true);
-function vFeedForm(fid){const f=FARMMAP.get(fid),x=feedEdit?FEEDS.find(y=>y.id===feedEdit&&y.farm===fid):null,v=k=>x&&x[k]!=null?esc(String(x[k])):'';
+  <section><div class="sec-h"><h2>${t('nu_rations')} <span class="count">${rs.length}</span></h2>${canEditRation(fid)?`<a class="btn" href="#ration-${fid}" data-lot="">${ico('plus')} ${t('nu_newRation')}</a>`:''}</div>
+    ${rs.length?rs.map(r=>rationCard(fid,r)).join(''):`<div class="card"><div class="empty">${t('nu_noLot')}</div></div>`}<span class="note">${t('nu_noCalc')}</span></section>
+  <section><div class="sec-h"><h2>${t('nu_stock')} <span class="count">${stock.length}</span></h2>${edit?`<a class="btn" href="#aliment-${fid}" data-feed="">${ico('plus')} ${t('nu_addFeed')}</a>`:''}</div>
+    <div class="card list">${stock.length?stock.map(s=>{const an=nutri.hasAnalysis(s),tag=edit?'a':'div';
+      return `<${tag} class="li"${edit?` href="#aliment-${fid}" data-feed="${esc(s.id)}"`:''}><span class="eb t-controle">${ico(s.kind==='concentre'?'layers':s.kind==='mineral'?'flask':'feed')}</span><div class="li-main"><span class="li-t">${esc(s.name)}</span>
+        <span class="li-s" style="white-space:normal">${s.qty!=null?fmtN(s.qty)+' kg · ':''}${t('nk_'+s.kind)}${an?' · '+anaTxt(s):''}</span>${an&&(s.adate!=null||s.lab)?`<span class="li-s">${s.adate!=null?t('nu_anaOn',fmt(s.adate)):''}${s.lab?(s.adate!=null?' · ':'')+esc(s.lab):''}</span>`:''}</div>
+        <div class="li-end">${an?`<span class="chip good">${ico('flask')}</span>`:`<span class="chip">${t('nu_noAna')}</span>`}${edit?CHEV:''}</div></${tag}>`}).join(''):`<div class="empty">${t('nu_noStock')}</div>`}</div>
+    ${edit?'':`<span class="note">${t('nu_stockByFarm')}</span>`}</section>
+  <section><h2>${t('nu_herd')}</h2><div class="tablewrap"><table><thead><tr><th>${t('rp_cat')}</th><th class="n">${t('effectif')}</th><th class="n">${t('ml_avgKg')}</th></tr></thead><tbody>
+    ${nutri.STAGES.map(k=>`<tr><td>${t('nc_'+k)}</td><td class="n"><b>${H[k].n}</b></td><td class="n">${H[k].avg!=null?nf(H[k].avg,1):'—'}</td></tr>`).join('')}</tbody></table></div><span class="note">${t('nu_herdNote')}</span></section>`}
+let feedEdit=null,ratLot=null,ratDraft=null;
+document.addEventListener('click',ev=>{const a=ev.target.closest&&ev.target.closest('[data-feed],[data-lot]');if(!a)return;if(a.dataset.feed!=null)feedEdit=a.dataset.feed||null;if(a.dataset.lot!=null){ratLot=a.dataset.lot||null;ratDraft=null}},true);
+function vFeedForm(fid){const f=FARMMAP.get(fid),x=feedEdit?FEEDS.find(y=>String(y.id)===feedEdit&&y.farm===fid):null,v=k=>x&&x[k]!=null?esc(String(x[k]).replace('.',',')):'';
+  const num=(k,l)=>`<label>${l}<input id="fd-${k}" inputmode="decimal" value="${v(k)}" autocomplete="off"></label>`;
   return `<a class="back" href="#alimentation-${fid}">${lang==='ar'?'→':'←'} ${t('nu_title')}</a><div class="head"><span class="eyebrow">${esc(f.name)}</span><h1>${t(x?'nu_editFeed':'nu_addFeed')}</h1></div>
   <form id="fd" novalidate>
-    ${x?'':`<div class="field"><label for="fd-lib">${t('nu_lib')}</label><select id="fd-lib"><option value="">—</option>${nutri.FEED_LIB.map((l,i)=>`<option value="${i}">${esc(l[lang]||l.fr)}</option>`).join('')}</select><span class="note">${t('nu_libNote')}</span></div>`}
-    <div class="field"><label for="fd-name">${t('nu_feed')} *</label><input type="text" id="fd-name" value="${v('name')}" autocomplete="off"></div>
+    <div class="field"><label for="fd-name">${t('nu_feed')} *</label><input type="text" id="fd-name" list="fd-names" value="${x?esc(x.name):''}" autocomplete="off"><datalist id="fd-names">${nutri.FEED_NAMES.map(l=>`<option value="${esc(l[lang]||l.fr)}">`).join('')}</datalist></div>
     <div class="field"><span class="lab">${t('f_type')}</span>${seg('fdk',[['fourrage',t('nk_fourrage')],['concentre',t('nk_concentre')],['mineral',t('nk_mineral')],['autre',t('nk_autre')]],x?x.kind:'fourrage')}</div>
-    <div class="field"><label for="fd-qty">${t('nu_qty')} *</label><input type="text" id="fd-qty" inputmode="decimal" value="${v('qty')}" autocomplete="off"></div>
-    <div class="ctl-g"><label>${t('nu_dm')}<input id="fd-dm" inputmode="decimal" value="${v('dm')}" autocomplete="off"></label><label>UFL / kg MS<input id="fd-ufl" inputmode="decimal" value="${v('ufl')}" autocomplete="off"></label>
-      <label>PDIN (g/kg MS)<input id="fd-pdin" inputmode="decimal" value="${v('pdin')}" autocomplete="off"></label><label>PDIE (g/kg MS)<input id="fd-pdie" inputmode="decimal" value="${v('pdie')}" autocomplete="off"></label>
-      <label>${t('nu_price')}<input id="fd-price" inputmode="decimal" value="${v('price')}" autocomplete="off"></label></div>
+    <div class="field"><label for="fd-qty">${t('nu_qty')}</label><input type="text" id="fd-qty" inputmode="decimal" value="${v('qty')}" autocomplete="off"></div>
+    <fieldset class="nu-ana"><legend>${t('nu_ana')}</legend><span class="note">${t('nu_anaNote')}</span>
+      <div class="ctl-g">${num('dm',t('nu_dm'))}${num('mat',t('nu_mat'))}${num('cb',t('nu_cb'))}${num('ufl','UFL / kg MS')}${num('pdin','PDIN (g/kg MS)')}${num('pdie','PDIE (g/kg MS)')}</div>
+      <div class="ctl-g"><label>${t('nu_adate')}<input type="date" id="fd-adate" value="${x&&x.adate!=null?ymd(x.adate):''}" max="${ymd(TODAY)}"></label><label style="grid-column:span 2">${t('nu_lab')}<input id="fd-lab" value="${x?esc(x.lab||''):''}" autocomplete="off"></label></div></fieldset>
     <div id="fd-err" class="err" hidden></div><button class="btn" type="submit">${t('save')}</button>
     ${x?`<button class="btn danger" type="button" id="fd-del">${t('nu_delFeed')}</button>`:''}</form>`}
-function bindFeedForm(fid){const err=document.getElementById('fd-err'),g=k=>document.getElementById('fd-'+k).value.trim();
-  const lib=document.getElementById('fd-lib');if(lib)lib.onchange=()=>{const l=nutri.FEED_LIB[+lib.value];if(!l)return;const put=(k,v)=>{document.getElementById('fd-'+k).value=String(v).replace('.',',')};
-    put('name',l[lang]||l.fr);put('dm',l.dm);put('ufl',l.ufl);put('pdin',l.pdin);put('pdie',l.pdie);const r=document.getElementById('fdk-'+l.kind);if(r)r.checked=true};
-  const save=async del=>{const x=feedEdit?FEEDS.find(y=>y.id===feedEdit):null,kind=(document.querySelector('input[name=fdk]:checked')||{}).value||'fourrage';
-    const o={id:x?x.id:null,farm:fid,name:g('name'),kind,qty:pnum(g('qty')),dm:pnum(g('dm')),ufl:pnum(g('ufl')),pdin:pnum(g('pdin')),pdie:pnum(g('pdie')),price:pnum(g('price')),updated:TODAY,del};
-    if(!del){if(!o.name){err.textContent=t('nu_errName');err.hidden=false;return}if(o.qty==null||isNaN(o.qty)||o.qty<0){err.textContent=t('nu_errQty');err.hidden=false;return}
-      if(o.dm!=null&&(isNaN(o.dm)||o.dm<=0||o.dm>100)){err.textContent=t('nu_errDm');err.hidden=false;return}}
-    if(store.LIVE){if(!navigator.onLine){err.textContent=t('needNet');err.hidden=false;return}try{Object.assign(o,store.mapFeed(await store.saveFeed(o)))}catch(e){err.textContent=t('saveErr',e&&e.message||'');err.hidden=false;return}}
+function bindFeedForm(fid){const err=document.getElementById('fd-err'),g=k=>document.getElementById('fd-'+k).value.trim(),bad=m=>{err.textContent=m;err.hidden=false};
+  document.getElementById('fd-name').addEventListener('change',e=>{const v=e.target.value.trim().toLowerCase(),l=nutri.FEED_NAMES.find(l=>l.fr.toLowerCase()===v||l.ar===e.target.value.trim());if(l){const r=document.getElementById('fdk-'+l.kind);if(r)r.checked=true}});
+  const save=async del=>{const x=feedEdit?FEEDS.find(y=>String(y.id)===feedEdit):null,kind=(document.querySelector('input[name=fdk]:checked')||{}).value||'fourrage';
+    const ad=g('adate');
+    const o={id:x?x.id:null,farm:fid,name:g('name'),kind,qty:pnum(g('qty')),dm:pnum(g('dm')),mat:pnum(g('mat')),cb:pnum(g('cb')),ufl:pnum(g('ufl')),pdin:pnum(g('pdin')),pdie:pnum(g('pdie')),adate:ad?dn(ad):null,lab:g('lab'),updated:TODAY,del};
+    if(!del){if(!o.name)return bad(t('nu_errName'));if(o.qty!=null&&(isNaN(o.qty)||o.qty<0))return bad(t('nu_errQty'));
+      if(o.dm!=null&&(isNaN(o.dm)||o.dm<=0||o.dm>100))return bad(t('nu_errNum'));
+      for(const k of ['mat','cb'])if(o[k]!=null&&(isNaN(o[k])||o[k]<0||o[k]>100))return bad(t('nu_errNum'));
+      for(const k of ['ufl','pdin','pdie'])if(o[k]!=null&&(isNaN(o[k])||o[k]<0))return bad(t('nu_errNum'))}
+    if(store.LIVE){if(!navigator.onLine)return bad(t('needNet'));try{Object.assign(o,store.mapFeed(await store.saveFeed(o)))}catch(e){return bad(t('saveErr',e&&e.message||''))}}
     else if(!o.id)o.id='fu'+Date.now();
     const i=FEEDS.findIndex(y=>y.id===o.id);if(del){if(i>=0)FEEDS.splice(i,1)}else if(i>=0)FEEDS[i]=o;else FEEDS.push(o);
     saveNutri();feedEdit=null;toast(t(del?'nu_feedDel':'nu_feedSaved',o.name||x.name));location.hash='alimentation-'+fid};
   document.getElementById('fd').onsubmit=ev=>{ev.preventDefault();save(false)};const d=document.getElementById('fd-del');if(d)d.onclick=()=>save(true)}
-function feedOptions(fid){const st=FEEDS.filter(x=>x.farm===fid),names=new Set(st.map(x=>x.name.toLowerCase()));
-  return st.map(x=>({name:x.name,kind:x.kind,dm:x.dm,ufl:x.ufl,pdin:x.pdin,pdie:x.pdie,price:x.price,stock:true})).concat(nutri.FEED_LIB.filter(l=>!names.has((l[lang]||l.fr).toLowerCase())&&!names.has(l.fr.toLowerCase())).map(l=>({name:l[lang]||l.fr,kind:l.kind,dm:l.dm,ufl:l.ufl,pdin:l.pdin,pdie:l.pdie,price:null,stock:false})))}
-function vRationForm(fid){const f=FARMMAP.get(fid),H=herdCats(fid),opts=feedOptions(fid);
-  if(!ratDraft||ratDraft.farm!==fid||ratDraft.category!==ratCat){const r=lastRation(fid,ratCat),def=nutri.LACT_CATS.includes(ratCat)?{pv:600,milk:H[ratCat].avg!=null?Math.round(H[ratCat].avg):({lact1:28,lact2:22,lact3:15})[ratCat],tb:3.9,tp:3.2}:ratCat==='taries'?{pv:650}:{pv:350,gmq:.7};
-    ratDraft={farm:fid,category:ratCat,params:r?{...r.params}:def,items:r?r.items.map(i=>({...i})):[],note:r?r.note:''}}
-  const P=ratDraft.params,lact=nutri.LACT_CATS.includes(ratCat);
-  const pin=(k,l)=>`<label>${l}<input data-p="${k}" inputmode="decimal" value="${P[k]!=null?String(P[k]).replace('.',','):''}" autocomplete="off"></label>`;
-  return `<a class="back" href="#alimentation-${fid}">${lang==='ar'?'→':'←'} ${t('nu_title')}</a><div class="head"><span class="eyebrow">${esc(f.name)}</span><h1>${t('nu_rationOf',t('nc_'+ratCat))}</h1><span class="note">${t('nu_rationNote',H[ratCat].n)}</span></div>
+function vRationForm(fid){const f=FARMMAP.get(fid),H=herdCats(fid),cur=ratLot?curRations(fid).find(r=>r.lot.toLowerCase()===ratLot.toLowerCase()):null;
+  if(!ratDraft||ratDraft.farm!==fid)ratDraft=cur?{farm:fid,lot:cur.lot,heads:cur.heads,items:cur.items.map(i=>({feed:i.feed,kg:i.kg})),note:cur.note||''}:{farm:fid,lot:'',heads:null,items:[{feed:'',kg:null},{feed:'',kg:null},{feed:'',kg:null}],note:''};
+  const herd=nutri.STAGES.filter(k=>H[k].n).map(k=>t('nc_'+k)+' '+H[k].n).join(', ');
+  return `<a class="back" href="#alimentation-${fid}">${lang==='ar'?'→':'←'} ${t('nu_title')}</a><div class="head"><span class="eyebrow">${esc(f.name)}</span><h1>${cur?t('nu_rationOf',esc(cur.lot)):t('nu_newRation')}</h1>${herd?`<span class="note">${t('nu_herdHint',herd)}</span>`:''}</div>
   <form id="ra" novalidate>
-    <div class="field"><label for="ra-cat">${t('rp_cat')}</label><select id="ra-cat">${nutri.CATS_N.map(k=>`<option value="${k}"${k===ratCat?' selected':''}>${t('nc_'+k)} (${H[k].n})</option>`).join('')}</select></div>
-    <div class="ctl-g">${pin('pv',t('nu_pv'))}${lact?pin('milk',t('nu_milkT'))+pin('tb',t('ml_fatF'))+pin('tp',t('ml_protF')):ratCat==='genisses'?pin('gmq',t('nu_gmq')):''}</div>
-    ${lact&&H[ratCat].avg!=null?`<span class="note">${t('nu_milkHint',nf(H[ratCat].avg,1))}</span>`:''}
-    <div class="field"><span class="lab">${t('nu_items')}</span><div id="ra-items" class="nu-items">${ratDraft.items.map((i,n)=>`<div class="nu-row" data-i="${n}"><select data-f="feed">${opts.map(o=>`<option${o.name===i.feed?' selected':''}>${esc(o.name)}</option>`).join('')}${opts.some(o=>o.name===i.feed)?'':`<option selected>${esc(i.feed)}</option>`}</select><input data-f="kg" inputmode="decimal" value="${String(i.kg).replace('.',',')}" aria-label="${t('nu_kgBrut')}"><span class="note">kg</span><button type="button" class="btn ghost nu-x" data-del="${n}" aria-label="${t('nu_delFeed')}">✕</button></div>`).join('')}</div>
+    <div class="field"><label for="ra-lot">${t('nu_lot')} *</label><input type="text" id="ra-lot" list="ra-lots" value="${esc(ratDraft.lot)}" placeholder="${t('nu_lotEx')}" autocomplete="off"><datalist id="ra-lots">${nutri.STAGES.map(k=>`<option value="${esc(t('nc_'+k))}">`).join('')}</datalist></div>
+    <div class="field"><label for="ra-heads">${t('nu_heads')}</label><input type="text" id="ra-heads" inputmode="numeric" value="${ratDraft.heads!=null?ratDraft.heads:''}" autocomplete="off"></div>
+    <div class="field"><span class="lab">${t('nu_items')}</span><datalist id="ra-feeds">${FEEDS.filter(x=>x.farm===fid).map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist>
+      <div id="ra-items" class="nu-items">${ratDraft.items.map((i,n)=>`<div class="nu-row"><input data-f="feed" list="ra-feeds" value="${esc(i.feed||'')}" placeholder="${t('nu_feed')}" aria-label="${t('nu_feed')}" autocomplete="off"><input data-f="kg" inputmode="decimal" value="${i.kg!=null?String(i.kg).replace('.',','):''}" placeholder="kg" aria-label="${t('nu_kgDay')}" autocomplete="off"><span class="note">kg</span><button type="button" class="btn ghost nu-x" data-del="${n}" aria-label="${t('nu_delFeed')}">✕</button></div>`).join('')}</div>
       <button class="btn ghost" type="button" id="ra-add" style="align-self:flex-start">${ico('plus')} ${t('nu_addItem')}</button><span class="note">${t('nu_itemsNote')}</span></div>
-    <div id="ra-bal" class="card" style="padding:12px;display:flex;flex-direction:column;gap:8px"></div>
-    <div class="field"><label for="ra-note">${t('ml_note')}</label><textarea id="ra-note" rows="3" style="width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)">${esc(ratDraft.note||'')}</textarea></div>
-    <div id="ra-err" class="err" hidden></div><button class="btn" type="submit">${t('nu_saveRation')}</button></form>`}
-function bindRationForm(fid){const opts=feedOptions(fid),form=document.getElementById('ra'),err=document.getElementById('ra-err');
-  const sync=()=>{form.querySelectorAll('input[data-p]').forEach(i=>{const v=pnum(i.value);ratDraft.params[i.dataset.p]=v==null||isNaN(v)?null:v});
-    ratDraft.items=[...form.querySelectorAll('.nu-row')].map(r=>{const name=r.querySelector('[data-f=feed]').value,o=opts.find(x=>x.name===name)||ratDraft.items[+r.dataset.i]||{};const kg=pnum(r.querySelector('[data-f=kg]').value);
-      return{feed:name,kind:o.kind,kg:kg==null||isNaN(kg)?0:kg,dm:o.dm,ufl:o.ufl,pdin:o.pdin,pdie:o.pdie,price:o.price}});
-    ratDraft.note=document.getElementById('ra-note').value;
-    document.getElementById('ra-bal').innerHTML=`<b>${t('nu_balance')}</b>`+balanceLine(nutri.balance(ratCat,ratDraft.params,ratDraft.items),ratCat)};
-  sync();form.addEventListener('input',sync);form.addEventListener('change',sync);
-  document.getElementById('ra-cat').onchange=e=>{ratCat=e.target.value;ratDraft=null;route()};
-  document.getElementById('ra-add').onclick=()=>{sync();const o=opts[0];ratDraft.items.push({feed:o.name,kind:o.kind,kg:1,dm:o.dm,ufl:o.ufl,pdin:o.pdin,pdie:o.pdie,price:o.price});route()};
+    <div class="field"><label for="ra-note">${t('nu_consignes')}</label><textarea id="ra-note" rows="4" style="width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)">${esc(ratDraft.note||'')}</textarea></div>
+    <div id="ra-err" class="err" hidden></div><button class="btn" type="submit">${t('nu_saveRation')}</button>
+    ${cur?`<button class="btn danger" type="button" id="ra-rm">${t('nu_removeLot')}</button>`:''}</form>`}
+function bindRationForm(fid){const form=document.getElementById('ra'),err=document.getElementById('ra-err'),bad=m=>{err.textContent=m;err.hidden=false};
+  const sync=()=>{ratDraft.lot=document.getElementById('ra-lot').value;const h=pnum(document.getElementById('ra-heads').value);ratDraft.heads=h==null||isNaN(h)?null:Math.round(h);
+    ratDraft.items=[...form.querySelectorAll('.nu-row')].map(r=>{const kg=pnum(r.querySelector('[data-f=kg]').value);return{feed:r.querySelector('[data-f=feed]').value,kg:kg==null?null:kg}});
+    ratDraft.note=document.getElementById('ra-note').value};
+  form.addEventListener('input',sync);
+  document.getElementById('ra-add').onclick=()=>{sync();ratDraft.items.push({feed:'',kg:null});route();const r=form.ownerDocument.querySelectorAll('#ra .nu-row input[data-f=feed]');if(r.length)r[r.length-1].focus()};
   form.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{sync();ratDraft.items.splice(+b.dataset.del,1);route()});
-  form.onsubmit=async ev=>{ev.preventDefault();sync();const items=ratDraft.items.filter(i=>i.kg>0);
-    if(!items.length){err.textContent=t('nu_errItems');err.hidden=false;return}
-    if(items.some(i=>i.dm==null)){err.textContent=t('nu_errDmItem');err.hidden=false;return}
-    const r={id:'ru'+Date.now(),farm:fid,advisor:role.type==='nutri'?role.id:null,category:ratCat,items,params:ratDraft.params,note:ratDraft.note.trim(),date:TODAY};
-    if(store.LIVE){if(!navigator.onLine){err.textContent=t('needNet');err.hidden=false;return}try{Object.assign(r,store.mapRation(await store.saveRation(r)))}catch(e){err.textContent=t('saveErr',e&&e.message||'');err.hidden=false;return}}
-    RATIONS.push(r);saveNutri();ratDraft=null;toast(t('nu_rationSaved',t('nc_'+r.category)));location.hash='alimentation-'+fid}}
+  const put=async rows=>{if(store.LIVE){if(!navigator.onLine)throw new Error(t('needNet'));for(const r of rows)Object.assign(r,store.mapRation(await store.saveRation(r)))}
+    RATIONS.push(...rows);saveNutri()};
+  const mk=(lot,o)=>({id:'ru'+Date.now()+Math.random().toString(36).slice(2,6),farm:fid,advisor:role.type==='nutri'?role.id:null,lot,heads:null,items:[],note:'',removed:false,date:TODAY,at:Date.now(),...o});
+  form.onsubmit=async ev=>{ev.preventDefault();sync();const lot=ratDraft.lot.trim();if(!lot)return bad(t('nu_errLot'));
+    const rows=ratDraft.items.filter(i=>i.feed.trim()||i.kg!=null);
+    if(rows.some(i=>i.kg==null||isNaN(i.kg)||i.kg<=0||!i.feed.trim()))return bad(t('nu_errKg'));
+    if(!rows.length)return bad(t('nu_errItems'));
+    const out=[];if(ratLot&&ratLot.toLowerCase()!==lot.toLowerCase())out.push(mk(ratLot,{removed:true}));
+    out.push(mk(lot,{heads:ratDraft.heads,items:rows.map(i=>({feed:i.feed.trim(),kg:i.kg})),note:ratDraft.note.trim()}));
+    try{await put(out)}catch(e){return bad(t('saveErr',e&&e.message||''))}
+    ratDraft=null;ratLot=null;toast(t('nu_rationSaved',lot));location.hash='alimentation-'+fid};
+  const rm=document.getElementById('ra-rm');if(rm)rm.onclick=async()=>{const lot=ratLot;try{await put([mk(lot,{removed:true})])}catch(e){return bad(t('saveErr',e&&e.message||''))}
+    ratDraft=null;ratLot=null;toast(t('nu_lotRemoved',lot));location.hash='alimentation-'+fid}}
 function vNutriHome(){const a=ADVISORS.find(x=>x.id===role.id)||{name:'',company:''},farms=visFarms(),mine=NGR.filter(g=>g.advisor===role.id);
   return `${greet(esc(a.name),esc(a.company||'')+' · '+t(a.kind==='fournisseur'?'ak_fournisseur':'ak_conseil'))}
-  <section><h2>${t('nu_myFarms')} <span class="count">${farms.length}</span></h2><div class="card list">${farms.length?farms.map(f=>{const H=herdCats(f.id),p=monthStats([f.id],1),nr=nutri.CATS_N.filter(k=>lastRation(f.id,k)).length;
+  <section><h2>${t('nu_myFarms')} <span class="count">${farms.length}</span></h2><div class="card list">${farms.length?farms.map(f=>{const H=herdCats(f.id),p=monthStats([f.id],1),nr=curRations(f.id).length;
     return `<a class="li" href="#alimentation-${f.id}"><span class="av good">${ico('farm')}</span><div class="li-main"><span class="li-t">${esc(f.name)}</span><span class="li-s">${esc(f.breeder)} · ${t('ml_lactNow',H.lact1.n+H.lact2.n+H.lact3.n)} · ${nf(p.perCow,1)} ${t('ml_vl')} · ${t('nu_nRations',nr)}</span></div>${CHEV}</a>`}).join(''):`<div class="empty">${t('nu_none')}</div>`}</div></section>
   <section><h2>${t('nu_requests')}</h2><div class="card list">${mine.filter(g=>ngState(g)!=='active').length?mine.filter(g=>ngState(g)!=='active').map(g=>`<div class="li"><span class="av">${ico('key')}</span><div class="li-main"><span class="li-t">${esc(farmInfo(g.farm).name)}</span><span class="li-s">${t('asked',fmt(g.asked))}</span>${ngWaits(g)}</div>${ngChip(g)}</div>`).join(''):`<div class="empty">${t('nothing')}</div>`}</div>
   <a class="btn" href="#nutrition" style="align-self:flex-start;margin-top:8px">${ico('key')} ${t('nu_reqBtn')}</a></section>
@@ -1598,7 +1587,7 @@ function bindAdvForm(id){document.getElementById('av').onsubmit=async ev=>{ev.pr
   if(store.LIVE){if(!navigator.onLine){err.textContent=t('needNet');err.hidden=false;return}try{Object.assign(x,store.mapAdvisor(await store.saveAdvisor(x)))}catch(e){err.textContent=t('saveErr',e&&e.message||'');err.hidden=false;return}}
   else if(!x.id)x.id=Math.max(0,...ADVISORS.map(a=>a.id))+1;
   const i=ADVISORS.findIndex(a=>a.id===x.id);if(i>=0)ADVISORS[i]=x;else ADVISORS.push(x);saveNutri();renderHeader();toast(t('ft_created',x.name));location.hash='nutrition'}}
-function alimCard(fid){const rs=nutri.CATS_N.filter(k=>lastRation(fid,k)).length,act=NGR.filter(g=>g.farm===fid&&ngState(g)==='active');
+function alimCard(fid){const rs=curRations(fid).length,act=NGR.filter(g=>g.farm===fid&&ngState(g)==='active');
   return `<a class="milkcard card" href="#alimentation-${fid}"><span class="ti">${ico('feed')}</span><div class="li-main"><span class="li-t">${t('nu_title')}</span><span class="li-s">${t('nu_nRations',rs)} · ${t('nu_stockN',FEEDS.filter(x=>x.farm===fid).length)}${act.length?' · '+act.map(g=>esc(advName(g.advisor))).join(', '):''}</span></div>${CHEV}</a>`}
 function nutriBanner(){const p=role.type==='farm'?myFarmPending():role.type==='admin'?centrePending():[];if(!p.length)return'';
   return `<a class="card milkcard" href="#nutrition" style="border-inline-start-color:var(--warn)"><span class="ti" style="background:var(--warn-soft);color:var(--warn)">${ico('key')}</span><div class="li-main"><span class="li-t" style="white-space:normal">${t('nu_banner',p.length)}</span><span class="li-s">${p.slice(0,3).map(g=>esc(advName(g.advisor))+(role.type==='admin'?' → '+esc(farmInfo(g.farm).name):'')).join(' · ')}</span></div>${CHEV}</a>`}

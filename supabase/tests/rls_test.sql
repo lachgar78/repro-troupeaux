@@ -87,9 +87,11 @@ select count(*) from events where type='ia'; select count(*) from events where t
 \echo '--- Eleveur F1 saisit un aliment (attendu OK) ; N1 le voit (attendu 1)'
 set test.uid='00000000-0000-0000-0000-0000000000c1'; insert into feed_stock(farm_id,name,qty_kg,dm_pct) values (1,'Foin de luzerne',2000,85);
 set test.uid='00000000-0000-0000-0000-0000000000d1'; select count(*) from feed_stock;
+\echo '--- N1 tente d''ajouter un ingrédient (attendu ERREUR : seul l''élevage les fournit)'
+insert into feed_stock(farm_id,name) values (1,'Orge grain');
 \echo '--- N1 rationne F1 (attendu OK), F2 (attendu ERREUR)'
-insert into rations(farm_id,advisor_id,category,items) values (1,1,'lact1','[{"feed":"Foin de luzerne","kg":8}]');
-insert into rations(farm_id,advisor_id,category,items) values (2,1,'lact1','[]');
+insert into rations(farm_id,advisor_id,lot,items) values (1,1,'Fraîches vêlées','[{"feed":"Foin de luzerne","kg":8}]');
+insert into rations(farm_id,advisor_id,lot,items) values (2,1,'Fraîches vêlées','[]');
 \echo '--- Eleveur F1 voit la ration (attendu 1), T2 ne la voit pas (attendu 0)'
 set test.uid='00000000-0000-0000-0000-0000000000c1'; select count(*) from rations;
 set test.uid='00000000-0000-0000-0000-0000000000b2'; select count(*) from rations;

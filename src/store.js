@@ -64,8 +64,8 @@ export function mapMilk(r) { return { id: r.id, farm: +r.farm_id, from: dn(r.dat
 function milkRow(m) { return { id: m.id, farm_id: m.farm, date_from: ymd(m.from), date_to: ymd(m.to), litres: m.litres, note: m.note || null }; }
 export function mapAdvisor(r) { return { id: +r.id, name: r.name, company: r.company || '', kind: r.kind || 'conseil', phone: r.phone || '', active: r.active !== false }; }
 export function mapNGrant(r) { return { id: String(r.id), advisor: +r.advisor_id, farm: +r.farm_id, centreOk: !!r.centre_ok, farmOk: !!r.farm_ok, status: r.status, until: dn(r.valid_until), asked: dn(r.requested_at) }; }
-export function mapFeed(r) { return { id: r.id, farm: +r.farm_id, name: r.name, kind: r.kind, qty: +r.qty_kg, dm: r.dm_pct == null ? null : +r.dm_pct, ufl: r.ufl == null ? null : +r.ufl, pdin: r.pdin == null ? null : +r.pdin, pdie: r.pdie == null ? null : +r.pdie, price: r.price_dh == null ? null : +r.price_dh, updated: dn(r.updated_at) }; }
-export function mapRation(r) { return { id: r.id, farm: +r.farm_id, advisor: r.advisor_id == null ? null : +r.advisor_id, category: r.category, items: r.items || [], params: r.params || {}, note: r.note || '', date: dn(r.created_at) }; }
+export function mapFeed(r) { const n = v => v == null ? null : +v; return { id: r.id, farm: +r.farm_id, name: r.name, kind: r.kind, qty: n(r.qty_kg), dm: n(r.dm_pct), mat: n(r.mat_pct), cb: n(r.cb_pct), ufl: n(r.ufl), pdin: n(r.pdin), pdie: n(r.pdie), adate: dn(r.analysis_date), lab: r.lab || '', updated: dn(r.updated_at) }; }
+export function mapRation(r) { return { id: r.id, farm: +r.farm_id, advisor: r.advisor_id == null ? null : +r.advisor_id, lot: r.lot, heads: r.heads == null ? null : +r.heads, items: r.items || [], note: r.note || '', removed: !!r.removed, date: dn(r.created_at), at: Date.parse(r.created_at) }; }
 export function mapGrant(r) {
   return { id: String(r.id), tech: +r.tech_id, farm: +r.farm_id, status: r.status, reason: r.reason || 'rempl',
     from: dn(r.valid_from), until: dn(r.valid_until), asked: dn(r.requested_at) };
@@ -114,8 +114,8 @@ export async function load(today) {
     opt(all('milk_deliveries', 'id,farm_id,date_from,date_to,litres,note', 'id', q => q.is('deleted_at', null))),
     opt(all('advisors', 'id,name,company,kind,phone,active')),
     opt(all('nutrition_grants', 'id,advisor_id,farm_id,centre_ok,farm_ok,status,valid_until,requested_at')),
-    opt(all('feed_stock', 'id,farm_id,name,kind,qty_kg,dm_pct,ufl,pdin,pdie,price_dh,updated_at', 'id', q => q.is('deleted_at', null))),
-    opt(all('rations', 'id,farm_id,advisor_id,category,items,params,note,created_at', 'created_at', q => q.is('deleted_at', null)))
+    opt(all('feed_stock', FEED_COLS, 'id', q => q.is('deleted_at', null))),
+    opt(all('rations', RATION_COLS, 'created_at', q => q.is('deleted_at', null)))
   ]);
   if (dirRes.error) throw dirRes.error;
   const raw = { profile: prof[0], techs, farms, animals, events, grants, dir: dirRes.data || [], milk, advisors, ngrants, feeds, rations };
@@ -204,17 +204,20 @@ export const nutriRequest = farm => rpc('nutri_request', { farm });
 export const nutriInvite = (advisor, farm, until) => rpc('nutri_invite', { advisor, farm, until: until != null ? ymd(until) : null });
 export const nutriDecide = (grant_id, approve) => rpc('nutri_decide', { grant_id: +grant_id, approve });
 export async function loadNutriGrants() { return (await all('nutrition_grants', 'id,advisor_id,farm_id,centre_ok,farm_ok,status,valid_until,requested_at')).map(mapNGrant); }
+const FEED_COLS = 'id,farm_id,name,kind,qty_kg,dm_pct,mat_pct,cb_pct,ufl,pdin,pdie,analysis_date,lab,updated_at';
+const RATION_COLS = 'id,farm_id,advisor_id,lot,heads,items,note,removed,created_at';
 export async function saveFeed(f) {
-  const row = { farm_id: f.farm, name: f.name, kind: f.kind, qty_kg: f.qty, dm_pct: f.dm, ufl: f.ufl, pdin: f.pdin, pdie: f.pdie, price_dh: f.price, updated_at: new Date().toISOString() };
+  const row = { farm_id: f.farm, name: f.name, kind: f.kind, qty_kg: f.qty, dm_pct: f.dm, mat_pct: f.mat, cb_pct: f.cb, ufl: f.ufl, pdin: f.pdin, pdie: f.pdie,
+    analysis_date: f.adate != null ? ymd(f.adate) : null, lab: f.lab || null, updated_at: new Date().toISOString() };
   if (f.del) row.deleted_at = new Date().toISOString();
   const q = f.id ? sb.from('feed_stock').update(row).eq('id', f.id) : sb.from('feed_stock').insert(row);
-  const { data, error } = await q.select('id,farm_id,name,kind,qty_kg,dm_pct,ufl,pdin,pdie,price_dh,updated_at').single();
+  const { data, error } = await q.select(FEED_COLS).single();
   if (error) throw error;
   return data;
 }
 export async function saveRation(r) {
-  const row = { farm_id: r.farm, advisor_id: r.advisor, category: r.category, items: r.items, params: r.params, note: r.note || null };
-  const { data, error } = await sb.from('rations').insert(row).select('id,farm_id,advisor_id,category,items,params,note,created_at').single();
+  const row = { farm_id: r.farm, advisor_id: r.advisor, lot: r.lot, heads: r.heads, items: r.items, note: r.note || null, removed: !!r.removed };
+  const { data, error } = await sb.from('rations').insert(row).select(RATION_COLS).single();
   if (error) throw error;
   return data;
 }
